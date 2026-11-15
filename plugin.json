@@ -1,0 +1,15 @@
+{
+  "name": "investor-reel-pipeline",
+  "displayName": "Investor Reel Pipeline",
+  "description": "End-to-end 5-step trading Reel/Short workflow starring the Investor character: visual director scripts, Gemini 3.8 TTS voiceover sheets, audio-locked lip sync, and 1080x1920 MP4 rendering.",
+  "version": "1.0.0",
+  "author": "indresh-hl",
+  "homepage": "https://github.com/indresh-hl/investor-reel-pipeline",
+  "repository": "https://github.com/indresh-hl/investor-reel-pipeline",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "/reel-pipeline Make Video #2 from the 20-video matrix",
+    "/reel-pipeline Make a new reel from my research notes",
+    "/gemini-tts-voiceover-director Convert this script into Gemini 3.8 TTS blocks"
+  ]
+}

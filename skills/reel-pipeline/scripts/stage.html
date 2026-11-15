@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<title>Trading Character Reel Stage (1080x1920 @ 30fps)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #F6F2E9;
+    font-family: "Segoe UI", "Inter", system-ui, -apple-system, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+  }
+  #bg-layer {
+    position: absolute;
+    inset: 0;
+    transition: none;
+  }
+  .bg-warm-grid {
+    background-color: #F6F2E9;
+    background-image:
+      radial-gradient(circle at 50% 42%, rgba(255,255,255,0.45) 0%, rgba(235,228,214,0.35) 100%),
+      linear-gradient(to right, #E6E0D3 1.5px, transparent 1.5px),
+      linear-gradient(to bottom, #E6E0D3 1.5px, transparent 1.5px);
+    background-size: 100% 100%, 40px 40px, 40px 40px;
+  }
+  .bg-dark-terminal {
+    background-color: #0C0B12;
+    background-image:
+      radial-gradient(circle at 50% 35%, rgba(16,32,53,0.85) 0%, rgba(12,11,18,0.98) 72%),
+      linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 100% 100%, 48px 48px, 48px 48px;
+  }
+  .bg-crimson-alert {
+    background-color: #1F0D10;
+    background-image:
+      radial-gradient(circle at 50% 40%, rgba(127,29,29,0.45) 0%, rgba(31,13,16,0.98) 75%),
+      linear-gradient(to right, rgba(239,68,68,0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(239,68,68,0.08) 1px, transparent 1px);
+    background-size: 100% 100%, 48px 48px, 48px 48px;
+  }
+
+  #headline-layer {
+    position: absolute;
+    left: 108px;
+    top: 225px;
+    width: 820px;
+    font-size: 74px;
+    font-weight: 800;
+    line-height: 84px;
+    letter-spacing: -1.5px;
+    z-index: 20;
+  }
+  .emph-italic {
+    font-family: "Georgia", "Times New Roman", serif;
+    font-style: italic;
+    font-weight: 700;
+  }
+
+  #card-layer {
+    position: absolute;
+    z-index: 15;
+  }
+
+  .evidence-card {
+    width: 100%;
+    height: 100%;
+    border-radius: 28px;
+    padding: 40px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18), 0 4px 12px rgba(15, 23, 42, 0.08);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+  .theme-navy_terminal {
+    background: linear-gradient(160deg, #102035 0%, #0B1626 100%);
+    color: #F8FAFC;
+    border: 2px solid rgba(36, 182, 165, 0.25);
+  }
+  .theme-crimson_trap {
+    background: linear-gradient(160deg, #2A1215 0%, #1B0A0D 100%);
+    color: #F8FAFC;
+    border: 2.5px solid #EF4444;
+  }
+  .theme-forest_authority {
+    background: linear-gradient(160deg, #1B362A 0%, #12261D 100%);
+    color: #FFFFFF;
+    border: 2px solid rgba(74, 222, 128, 0.28);
+  }
+  .theme-dark_terminal {
+    background: linear-gradient(160deg, #141724 0%, #0D0F18 100%);
+    color: #F8FAFC;
+    border: 2px solid rgba(148, 163, 184, 0.2);
+  }
+  .theme-white_slate {
+    background: linear-gradient(160deg, #FFFFFF 0%, #F8FAFC 100%);
+    color: #0F172A;
+    border: 2.5px solid #CBD5E1;
+  }
+  .theme-white_slate .card-kicker { color: #475569; }
+  .theme-white_slate .card-sub { color: #334155; }
+  .theme-white_slate .divider { background: rgba(15, 23, 42, 0.14); }
+
+  .card-kicker {
+    font-family: "Consolas", monospace;
+    font-size: 26px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #94A3B8;
+    font-weight: 700;
+  }
+  .card-big-num {
+    font-family: "Consolas", monospace;
+    font-size: 86px;
+    font-weight: 800;
+    line-height: 92px;
+    letter-spacing: -2px;
+  }
+  .card-sub {
+    font-size: 36px;
+    line-height: 46px;
+    color: #CBD5E1;
+    font-weight: 600;
+  }
+  .divider {
+    height: 2px;
+    background: rgba(255,255,255,0.14);
+    margin: 18px 0;
+  }
+
+  #rail-line {
+    position: absolute;
+    left: 118px;
+    top: 440px;
+    width: 4px;
+    height: 880px;
+    background: rgba(16, 32, 53, 0.16);
+    border-radius: 4px;
+    z-index: 12;
+    display: none;
+  }
+
+  #character-wrap {
+    position: absolute;
+    z-index: 25;
+    transform-origin: 50% 80%;
+    pointer-events: none;
+  }
+  #character-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .stamp-badge {
+    position: absolute;
+    right: 36px;
+    bottom: 42px;
+    padding: 16px 34px;
+    border: 6px solid #EF4444;
+    border-radius: 14px;
+    color: #EF4444;
+    background: rgba(31, 13, 16, 0.92);
+    font-family: "Consolas", monospace;
+    font-size: 46px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.35);
+  }
+
+  .pill-row {
+    display: flex;
+    gap: 18px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .kinetic-pill {
+    padding: 18px 34px;
+    border-radius: 999px;
+    font-family: "Consolas", monospace;
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    box-shadow: 0 14px 32px rgba(16, 32, 53, 0.22);
+  }
+
+  #caption-layer {
+    position: absolute;
+    left: 96px;
+    right: 96px;
+    bottom: 220px;
+    z-index: 30;
+    display: flex;
+    justify-content: center;
+  }
+  .caption-box {
+    background: rgba(17, 24, 39, 0.88);
+    color: #E2E8F0;
+    padding: 18px 30px;
+    border-radius: 20px;
+    font-size: 36px;
+    line-height: 46px;
+    font-weight: 700;
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.22);
+    max-width: 888px;
+  }
+  .cap-emph {
+    color: #F2C66D;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg-layer" class="bg-warm-grid"></div>
+  <div id="rail-line"></div>
+  <div id="headline-layer"></div>
+  <div id="card-layer"></div>
+  <div id="character-wrap">
+    <canvas id="character-canvas" width="1200" height="896"></canvas>
+  </div>
+  <div id="caption-layer"></div>
+</div>
+
+<script>
+let BUNDLE = null;
+const IMAGES = {};
+
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function easeOutCubic(t) { return 1 - Math.pow(1 - clamp(t, 0, 1), 3); }
+function easeOutBack(t) {
+  const x = clamp(t, 0, 1);
+  const c1 = 1.70158, c3 = c1 + 1;
+  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+}
+
+function stripOuterWhiteBg(img) {
+  const w = img.naturalWidth || img.width;
+  const h = img.naturalHeight || img.height;
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext("2d");
+  ctx.drawImage(img, 0, 0, w, h);
+  const imgData = ctx.getImageData(0, 0, w, h);
+  const d = imgData.data;
+  const total = w * h;
+  const visited = new Uint8Array(total);
+  const queue = new Int32Array(total);
+  let head = 0, tail = 0;
+
+  const isBg = (idx) => {
+    const o = idx * 4;
+    if (d[o + 3] < 20) return true;
+    const r = d[o], g = d[o + 1], b = d[o + 2];
+    const minC = r < g ? (r < b ? r : b) : (g < b ? g : b);
+    const maxC = r > g ? (r > b ? r : b) : (g > b ? g : b);
+    return minC >= 232 && (maxC - minC) <= 24;
+  };
+
+  for (let x = 0; x < w; x++) {
+    const top = x;
+    if (!visited[top] && isBg(top)) { visited[top] = 1; queue[tail++] = top; }
+    const bot = (h - 1) * w + x;
+    if (!visited[bot] && isBg(bot)) { visited[bot] = 1; queue[tail++] = bot; }
+  }
+  for (let y = 0; y < h; y++) {
+    const left = y * w;
+    if (!visited[left] && isBg(left)) { visited[left] = 1; queue[tail++] = left; }
+    const right = y * w + (w - 1);
+    if (!visited[right] && isBg(right)) { visited[right] = 1; queue[tail++] = right; }
+  }
+
+  while (head < tail) {
+    const cur = queue[head++];
+    const x = cur % w;
+    const y = (cur / w) | 0;
+    if (x > 0) {
+      const ni = cur - 1;
+      if (!visited[ni] && isBg(ni)) { visited[ni] = 1; queue[tail++] = ni; }
+    }
+    if (x + 1 < w) {
+      const ni = cur + 1;
+      if (!visited[ni] && isBg(ni)) { visited[ni] = 1; queue[tail++] = ni; }
+    }
+    if (y > 0) {
+      const ni = cur - w;
+      if (!visited[ni] && isBg(ni)) { visited[ni] = 1; queue[tail++] = ni; }
+    }
+    if (y + 1 < h) {
+      const ni = cur + w;
+      if (!visited[ni] && isBg(ni)) { visited[ni] = 1; queue[tail++] = ni; }
+    }
+  }
+
+  for (let i = 0; i < total; i++) {
+    if (visited[i]) {
+      d[i * 4 + 3] = 0;
+    } else {
+      const x = i % w, y = (i / w) | 0;
+      const nearBg =
+        (x > 0 && visited[i - 1]) ||
+        (x + 1 < w && visited[i + 1]) ||
+        (y > 0 && visited[i - w]) ||
+        (y + 1 < h && visited[i + w]);
+      if (nearBg) {
+        const o = i * 4;
+        const r = d[o], g = d[o + 1], b = d[o + 2];
+        const minC = Math.min(r, g, b), maxC = Math.max(r, g, b);
+        if (minC >= 195 && (maxC - minC) <= 28) {
+          d[o + 3] = Math.round(clamp((248 - minC) / 53, 0, 1) * d[o + 3]);
+        }
+      }
+    }
+  }
+
+  ctx.putImageData(imgData, 0, 0);
+  return c;
+}
+
+window.initBundle = async function(bundle) {
+  BUNDLE = bundle;
+  const entries = Object.entries(bundle.sprite_files);
+  await Promise.all(entries.map(([key, filename]) => new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const keyed = stripOuterWhiteBg(img);
+      IMAGES[filename] = keyed;
+      IMAGES[key] = keyed;
+      resolve();
+    };
+    img.onerror = (e) => reject(new Error("Failed to load sprite: " + filename));
+    img.src = bundle.sprite_base_url + encodeURIComponent(filename);
+  })));
+  return true;
+};
+
+function getSceneAtFrame(f) {
+  const scenes = BUNDLE.schema.scenes;
+  for (let i = 0; i < scenes.length; i++) {
+    if (f >= scenes[i].start_frame && f <= scenes[i].end_frame) {
+      return { scene: scenes[i], prevScene: i > 0 ? scenes[i - 1] : null };
+    }
+  }
+  return { scene: scenes[scenes.length - 1], prevScene: null };
+}
+
+function getEmphColor(style, darkBg) {
+  if (style === "italic_serif_red") return darkBg ? "#F87171" : "#DC2626";
+  if (style === "italic_serif_teal") return darkBg ? "#24B6A5" : "#0D9488";
+  if (style === "italic_serif_green") return darkBg ? "#4ADE80" : "#15803D";
+  if (style === "italic_serif_amber") return darkBg ? "#F2C66D" : "#B45309";
+  return darkBg ? "#F2C66D" : "#0D9488";
+}
+
+function renderHeadline(scene, f) {
+  const el = document.getElementById("headline-layer");
+  const darkBg = scene.background !== "warm_grid";
+  const baseColor = darkBg ? "#F8FAFC" : "#111827";
+  const emphColor = getEmphColor(scene.headline.emphasis_style, darkBg);
+  const emph = scene.headline.emphasis_word || "";
+
+  const localF = f - scene.start_frame;
+  const t = easeOutCubic(localF / 6);
+  el.style.opacity = t;
+  el.style.transform = `translateY(${(1 - t) * 18}px)`;
+  el.style.color = baseColor;
+  el.style.top = scene.camera_mode === "B-ROLL-CIRCLE" ? "185px" : "225px";
+
+  const linesHtml = scene.headline.lines.map(line => {
+    if (emph && line.includes(emph)) {
+      const idx = line.indexOf(emph);
+      const before = line.slice(0, idx);
+      const after = line.slice(idx + emph.length);
+      return `<div>${before}<span class="emph-italic" style="color:${emphColor}">${emph}</span>${after}</div>`;
+    }
+    return `<div>${line}</div>`;
+  }).join("");
+  el.innerHTML = linesHtml;
+}
+
+function eventProgress(events, actionName, f, dur = 6) {
+  const ev = events.find(e => e.action === actionName);
+  if (!ev) return { active: false, t: 0, frame: 999999 };
+  if (f < ev.frame) return { active: false, t: 0, frame: ev.frame };
+  return { active: true, t: clamp((f - ev.frame) / dur, 0, 1), frame: ev.frame, ev };
+}
+
+function renderCard(scene, f) {
+  const layer = document.getElementById("card-layer");
+  const rail = document.getElementById("rail-line");
+  const card = scene.card;
+  const events = card.events || [];
+  rail.style.display = scene.camera_mode === "B-ROLL-CIRCLE" ? "block" : "none";
+
+  // Position card container by camera mode & component
+  if (scene.camera_mode === "B-ROLL-FULL") {
+    layer.style.left = "76px";
+    layer.style.top = "460px";
+    layer.style.width = "928px";
+    layer.style.height = "1020px";
+  } else if (scene.camera_mode === "A-ROLL-CENTER") {
+    layer.style.left = "108px";
+    layer.style.top = "470px";
+    layer.style.width = "864px";
+    layer.style.height = "260px";
+  } else if (scene.camera_mode === "B-ROLL-CIRCLE") {
+    layer.style.left = "216px";
+    layer.style.top = "440px";
+    layer.style.width = "768px";
+    layer.style.height = "880px";
+  } else {
+    // HYBRID-CORNER
+    layer.style.left = "108px";
+    layer.style.top = "530px";
+    layer.style.width = "792px";
+    layer.style.height = "585px";
+  }
+
+  const localF = f - scene.start_frame;
+  const enterT = easeOutCubic(localF / 8);
+
+  if (card.component === "full_equity_crash") {
+    const drawP = easeOutCubic((f - 0) / 36);
+    const stallEv = eventProgress(events, "stall_and_slam_timer", f, 8);
+    const tickEv = eventProgress(events, "tick_timer", f, 36);
+
+    const mins = tickEv.active ? Math.min(14, Math.floor(tickEv.t * 14.9)) : 0;
+    const secs = tickEv.active ? Math.floor((tickEv.t * 59) % 60) : 0;
+    const timerStr = tickEv.active
+      ? `${String(mins).padStart(2,"0")}:${String(mins === 14 ? 0 : secs).padStart(2,"0")}`
+      : "00:00";
+
+    // Build polyline points up to drawP
+    const curvePts = [
+      [60, 400], [160, 350], [250, 365], [340, 290], [430, 305], [540, 200], [650, 215], [750, 120]
+    ];
+    const maxSeg = Math.max(1, Math.floor(drawP * (curvePts.length - 1)));
+    let ptsStr = curvePts.slice(0, maxSeg + 1).map(p => p.join(",")).join(" ");
+    if (stallEv.active) {
+      ptsStr += " 790,145 815,390";
+    }
+    const lastPt = stallEv.active ? [815, 390] : curvePts[maxSeg];
+
+    layer.innerHTML = `
+      <div class="evidence-card theme-dark_terminal" style="opacity:${enterT}; transform:translateY(${(1-enterT)*24}px);">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="card-kicker">4-MONTH ACCOUNT EQUITY</span>
+          <span style="font-family:Consolas,monospace; font-size:34px; font-weight:800; color:${stallEv.active ? "#EF4444" : "#4ADE80"};">
+            ${stallEv.active ? "TRADE #1: -$120" : "+$4,120"}
+          </span>
+        </div>
+
+        <svg viewBox="0 0 848 450" style="width:100%; height:440px; overflow:visible;">
+          <line x1="40" y1="410" x2="820" y2="410" stroke="rgba(148,163,184,0.2)" stroke-width="2" />
+          <line x1="40" y1="120" x2="820" y2="120" stroke="rgba(74,222,128,0.18)" stroke-dasharray="8 8" stroke-width="2" />
+          <polyline fill="none" stroke="${stallEv.active ? "#F87171" : "#4ADE80"}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" points="${ptsStr}" />
+          <circle cx="${lastPt[0]}" cy="${lastPt[1]}" r="13" fill="${stallEv.active ? "#EF4444" : "#4ADE80"}" />
+        </svg>
+
+        <div style="background:${stallEv.active ? "rgba(239,68,68,0.14)" : "rgba(255,255,255,0.05)"}; border:2px solid ${stallEv.active ? "#EF4444" : "rgba(255,255,255,0.12)"}; border-radius:22px; padding:28px 36px; display:flex; justify-content:space-between; align-items:center; transform:scale(${stallEv.active ? 0.96 + 0.04 * easeOutBack(stallEv.t) : 1});">
+          <div>
+            <div class="card-kicker" style="color:${stallEv.active ? "#FCA5A5" : "#94A3B8"}">SPIRAL CLOCK</div>
+            <div style="font-size:32px; color:#E2E8F0; font-weight:600; margin-top:6px;">After Trade #1 Stop-Out</div>
+          </div>
+          <div style="font-family:Consolas,monospace; font-size:84px; font-weight:900; color:${stallEv.active ? "#EF4444" : "#F8FAFC"};">
+            ${timerStr}
+          </div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (card.component === "floating_pill_stack") {
+    const isCta = scene.id === "scene_08_cta_loop";
+    const pillsHtml = events.map((ev, idx) => {
+      if (f < ev.frame || !ev.label) return "";
+      const t = easeOutBack((f - ev.frame) / 8);
+      const bg = isCta ? "#1B362A" : (idx === 0 ? "#102035" : "#EF4444");
+      const fg = isCta ? "#4ADE80" : "#FFFFFF";
+      return `<div class="kinetic-pill" style="background:${bg}; color:${fg}; transform:scale(${0.7 + 0.3 * t}); opacity:${clamp(t*1.2,0,1)};">${ev.label}</div>`;
+    }).join("");
+    layer.innerHTML = `<div class="pill-row">${pillsHtml}</div>`;
+    return;
+  }
+
+  if (card.component === "pnl_counter_card") {
+    if (card.data) {
+      const d = card.data;
+      const themeClass = `theme-${card.theme || "navy_terminal"}`;
+      const showRight = !events[0] || f >= events[0].frame;
+      const pulseOn = events[1] ? f >= events[1].frame : false;
+      const stampOn = events.some(e => e.action === "slam_stamp" && f >= e.frame);
+      const countEv = eventProgress(events, "count_down", f, d.count_frames || 40);
+      let mainVal = d.left_value || "$0";
+      if (d.count_from !== undefined && d.count_to !== undefined && countEv.active) {
+        const v = Math.round(d.count_from + (d.count_to - d.count_from) * easeOutCubic(countEv.t));
+        mainVal = v >= 0 ? `+$${v.toLocaleString()}` : `-$${Math.abs(v).toLocaleString()}`;
+      }
+      layer.innerHTML = `
+        <div class="evidence-card ${themeClass}" style="opacity:${enterT}; transform:translateY(${(1-enterT)*22}px);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="card-kicker">${d.header_left || "ACCOUNT METRIC"}</span>
+            ${d.badge ? `<span style="padding:8px 18px; border-radius:999px; background:rgba(36,182,165,0.16); color:${d.badge_color || "#24B6A5"}; font-family:Consolas,monospace; font-size:24px; font-weight:700;">${d.badge}</span>` : ""}
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:18px; margin:20px 0;">
+            <div>
+              <div class="card-kicker">${d.left_label || ""}</div>
+              <div class="card-big-num" style="color:${d.left_color || "#4ADE80"};">${mainVal}</div>
+            </div>
+            ${d.right_value && showRight ? `
+              <div style="text-align:right; opacity:${events[0] ? easeOutCubic((f - events[0].frame)/8) : 1};">
+                <div class="card-kicker" style="color:${d.right_color || "#FCA5A5"};">${d.right_label || ""}</div>
+                <div class="card-big-num" style="color:${d.right_color || "#F87171"};">${d.right_value}</div>
+              </div>` : ""}
+            ${d.stamp && stampOn ? `<div class="stamp-badge" style="position:static; font-size:34px; padding:12px 24px; flex-shrink:0; transform:rotate(-7deg);">${d.stamp}</div>` : ""}
+          </div>
+          <div class="divider"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:16px;">
+            <div class="card-sub" style="font-size:32px;">${d.footer || ""}</div>
+            ${d.cta_pill ? `<div style="padding:16px 26px; border-radius:16px; background:${pulseOn ? "#EF4444" : "rgba(255,255,255,0.10)"}; color:#FFFFFF; font-family:Consolas,monospace; font-size:26px; font-weight:800; flex-shrink:0;">${d.cta_pill}</div>` : ""}
+          </div>
+        </div>`;
+      return;
+    }
+    if (scene.id === "scene_03_click_one") {
+      const tradeEv = eventProgress(events, "apply_trade", f, 8);
+      const pulseEv = eventProgress(events, "pulse_button", f, 8);
+      const pulseScale = pulseEv.active ? (1 + 0.05 * Math.sin((f - pulseEv.frame) * 0.45)) : 1;
+
+      layer.innerHTML = `
+        <div class="evidence-card theme-navy_terminal" style="transform:translateY(${(1-enterT)*22}px); opacity:${enterT};">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="card-kicker">ACCOUNT P&amp;L</span>
+            <span style="padding:8px 18px; border-radius:999px; background:rgba(36,182,165,0.16); color:#24B6A5; font-family:Consolas,monospace; font-size:24px; font-weight:700;">4 MONTHS BUILT</span>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:16px;">
+            <div>
+              <div class="card-kicker">STARTING EQUITY</div>
+              <div class="card-big-num" style="color:#4ADE80;">+$4,120</div>
+            </div>
+            ${tradeEv.active ? `
+              <div style="text-align:right; opacity:${easeOutCubic(tradeEv.t)}; transform:translateX(${(1-easeOutCubic(tradeEv.t))*18}px);">
+                <div class="card-kicker" style="color:#FCA5A5;">TRADE #1 (-1R)</div>
+                <div class="card-big-num" style="color:#F87171;">-$120</div>
+              </div>
+            ` : ""}
+          </div>
+
+          <div class="divider"></div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div class="card-sub" style="font-size:32px;">
+              ${pulseEv.active ? "Ego whispers: <span style='color:#F2C66D'>Make it back now</span>" : "Normal planned stop-out."}
+            </div>
+            <div style="padding:18px 28px; border-radius:16px; background:${pulseEv.active ? "#EF4444" : "rgba(255,255,255,0.08)"}; color:#FFFFFF; font-family:Consolas,monospace; font-size:28px; font-weight:800; transform:scale(${pulseScale}); box-shadow:${pulseEv.active ? "0 0 28px rgba(239,68,68,0.55)" : "none"};">
+              RE-ENTER
+            </div>
+          </div>
+        </div>
+      `;
+    } else {
+      // scene_06_liquidated
+      const countEv = eventProgress(events, "count_down", f, 45);
+      const stampEv = eventProgress(events, "slam_stamp", f, 8);
+      let val = 4120;
+      if (countEv.active) {
+        val = Math.round(4120 - (4120 + 4920) * easeOutCubic(countEv.t));
+      }
+      const valStr = val >= 0 ? `+$${val.toLocaleString()}` : `-$${Math.abs(val).toLocaleString()}`;
+      const stampScale = stampEv.active ? (1.45 - 0.45 * easeOutBack(stampEv.t)) : 0;
+
+      layer.innerHTML = `
+        <div class="evidence-card theme-crimson_trap" style="opacity:${enterT};">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="card-kicker" style="color:#FCA5A5;">14 MINUTES AFTER TRADE #1</span>
+            <span style="font-family:Consolas,monospace; font-size:28px; color:#F87171; font-weight:800;">NO STOP-LOSS</span>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:18px; margin:24px 0;">
+            <div>
+              <div class="card-kicker">ACCOUNT BALANCE</div>
+              <div class="card-big-num" style="font-size:94px; line-height:102px; color:${val >= 0 ? "#F2C66D" : "#EF4444"};">${valStr}</div>
+            </div>
+            ${stampEv.active ? `<div class="stamp-badge" style="position:static; font-size:36px; padding:14px 26px; flex-shrink:0; transform:rotate(-7deg) scale(${stampScale}); opacity:${clamp(stampEv.t*2,0,1)};">LIQUIDATED</div>` : ""}
+          </div>
+
+          <div class="divider" style="background:rgba(239,68,68,0.3);"></div>
+          <div class="card-sub" style="color:#FCA5A5;">4 months of discipline wiped to $0.</div>
+        </div>
+      `;
+    }
+    return;
+  }
+
+  if (card.component === "cause_effect_nodes" && card.data?.nodes) {
+    const themeClass = `theme-${card.theme || "crimson_trap"}`;
+    const items = card.data.nodes;
+    const nodesHtml = items.map((n, idx) => {
+      const ev = events[idx];
+      const visible = !ev || f >= ev.frame;
+      const t = visible && ev ? easeOutCubic((f - ev.frame) / 6) : 1;
+      const accent = n.accent || "#24B6A5";
+      return `
+        <div style="background:rgba(255,255,255,0.06); border:2px solid ${visible ? accent : "rgba(255,255,255,0.1)"}; border-radius:20px; padding:22px 26px; display:flex; align-items:center; gap:22px; opacity:${visible ? t : 0.22}; transform:translateX(${visible ? (1-t)*22 : 0}px);">
+          <div style="width:60px; height:60px; border-radius:16px; background:${accent}; color:#111827; font-family:Consolas,monospace; font-size:28px; font-weight:900; display:flex; align-items:center; justify-content:center; flex-shrink:0;">${n.step || String(idx+1).padStart(2,"0")}</div>
+          <div>
+            <div style="font-size:36px; font-weight:800; line-height:42px;">${n.title}</div>
+            <div style="font-size:26px; opacity:0.82; margin-top:4px;">${n.sub || ""}</div>
+          </div>
+        </div>
+        ${idx < items.length - 1 ? `<div style="height:22px; display:flex; justify-content:center; align-items:center; color:#FCA5A5; font-size:26px; font-weight:900; opacity:${visible ? 1 : 0.25};">↓</div>` : ""}`;
+    }).join("");
+    layer.innerHTML = `<div class="evidence-card ${themeClass}" style="padding:36px; opacity:${enterT}; justify-content:center; gap:6px;"><div class="card-kicker" style="margin-bottom:8px;">${card.data.kicker || "MECHANISM CHAIN"}</div>${nodesHtml}</div>`;
+    return;
+  }
+
+  if (card.component === "two_column_compare") {
+    const d = card.data || {};
+    const themeClass = `theme-${card.theme || "white_slate"}`;
+    const L = d.left || {}, R = d.right || {};
+    const rightOn = !events[0] || f >= events[0].frame;
+    const renderCol = (col, active, defaultAccent) => `
+      <div style="flex:1; padding:26px; border-radius:20px; background:${themeClass.includes("white") ? "#F1F5F9" : "rgba(255,255,255,0.06)"}; border:2px solid ${active ? (col.accent || defaultAccent) : "rgba(148,163,184,0.22)"}; opacity:${active ? 1 : 0.28};">
+        <div style="display:inline-block; padding:6px 16px; border-radius:999px; background:${col.accent || defaultAccent}; color:#FFFFFF; font-family:Consolas,monospace; font-size:22px; font-weight:800;">${col.label || "OPTION"}</div>
+        <div style="font-family:Consolas,monospace; font-size:58px; font-weight:900; color:${col.accent || defaultAccent}; margin:14px 0 10px;">${col.big || ""}</div>
+        ${(col.rows || []).map(r => `<div style="font-size:30px; line-height:38px; margin-top:8px; font-weight:600;">• ${r}</div>`).join("")}
+      </div>`;
+    layer.innerHTML = `
+      <div class="evidence-card ${themeClass}" style="opacity:${enterT}; transform:translateY(${(1-enterT)*22}px);">
+        <div class="card-kicker">${d.kicker || "SIDE-BY-SIDE COMPARISON"}</div>
+        <div style="display:flex; gap:20px; margin:16px 0; flex:1;">${renderCol(L, true, "#EF4444")}${renderCol(R, rightOn, "#24B6A5")}</div>
+        ${d.footer ? `<div class="card-sub" style="font-size:30px;">${d.footer}</div>` : ""}
+      </div>`;
+    return;
+  }
+
+  if (card.component === "calculation_card") {
+    const d = card.data || {};
+    const themeClass = `theme-${card.theme || "forest_authority"}`;
+    const resEv = events[events.length - 1];
+    const showRes = !resEv || f >= resEv.frame;
+    const inputsHtml = (d.inputs || []).map((inp, i) => {
+      const on = !events[i] || f >= events[i].frame;
+      return `<div style="flex:1; padding:20px 24px; border-radius:18px; background:rgba(0,0,0,0.22); opacity:${on ? 1 : 0.25};"><div class="card-kicker">${inp.label}</div><div style="font-family:Consolas,monospace; font-size:52px; font-weight:800; color:${inp.color || "#F8FAFC"};">${inp.value}</div></div>`;
+    }).join("");
+    layer.innerHTML = `
+      <div class="evidence-card ${themeClass}" style="opacity:${enterT}; transform:translateY(${(1-enterT)*22}px);">
+        <div class="card-kicker">${d.kicker || "RISK MATH"}</div>
+        <div style="display:flex; gap:18px; margin-top:12px;">${inputsHtml}</div>
+        <div class="divider"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; opacity:${showRes ? 1 : 0.15};">
+          <div><div class="card-kicker">${d.result_label || "REQUIRED"}</div><div class="card-big-num" style="color:${d.result_color || "#F2C66D"};">${d.result || ""}</div></div>
+          <div style="font-family:Consolas,monospace; font-size:32px; color:#A7F3D0; text-align:right;">${d.formula || ""}</div>
+        </div>
+        ${d.note ? `<div class="card-sub" style="font-size:30px;">${d.note}</div>` : ""}
+      </div>`;
+    return;
+  }
+
+  if (card.component === "step_checklist_card") {
+    const d = card.data || {};
+    const themeClass = `theme-${card.theme || "navy_terminal"}`;
+    const rowsHtml = (d.rows || []).map((row, idx) => {
+      const ev = events[idx];
+      const on = !ev || f >= ev.frame;
+      return `<div style="padding:20px 26px; border-radius:18px; background:${on ? "rgba(36,182,165,0.14)" : "rgba(255,255,255,0.04)"}; border:2px solid ${on ? "#24B6A5" : "rgba(255,255,255,0.1)"}; display:flex; justify-content:space-between; align-items:center; opacity:${on ? 1 : 0.3};">
+        <div><span style="font-family:Consolas,monospace; font-weight:800; color:#24B6A5; margin-right:14px;">${row.num || String(idx+1).padStart(2,"0")}</span><span style="font-size:34px; font-weight:700;">${row.title}</span></div>
+        <span style="font-family:Consolas,monospace; font-size:26px; font-weight:800; color:${row.badge_color || "#4ADE80"};">${row.badge || (on ? "PASS" : "...")}</span>
+      </div>`;
+    }).join("");
+    layer.innerHTML = `<div class="evidence-card ${themeClass}" style="opacity:${enterT}; justify-content:center; gap:16px;"><div class="card-kicker">${d.kicker || "CHECKLIST"}</div>${rowsHtml}</div>`;
+    return;
+  }
+
+  if (card.component === "equity_curve_card") {
+    const d = card.data || {};
+    const themeClass = `theme-${card.theme || "dark_terminal"}`;
+    const pts = d.points || [[60,340],[220,260],[380,290],[540,170],[700,200],[800,110]];
+    const prog = clamp((f - scene.start_frame) / Math.max(15, (scene.end_frame - scene.start_frame) * 0.65), 0.08, 1);
+    const count = Math.max(2, Math.floor(prog * pts.length));
+    const shown = pts.slice(0, count);
+    const poly = shown.map(p => p.join(",")).join(" ");
+    const tip = shown[shown.length - 1];
+    layer.innerHTML = `
+      <div class="evidence-card ${themeClass}" style="opacity:${enterT};">
+        <div style="display:flex; justify-content:space-between; align-items:center;"><span class="card-kicker">${d.kicker || "EQUITY CURVE"}</span><span style="font-family:Consolas,monospace; font-size:32px; font-weight:800; color:${d.accent || "#4ADE80"};">${d.badge || ""}</span></div>
+        <svg viewBox="0 0 848 400" style="width:100%; height:380px;"><line x1="40" y1="360" x2="820" y2="360" stroke="rgba(148,163,184,0.22)" stroke-width="2"/><polyline fill="none" stroke="${d.accent || "#4ADE80"}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" points="${poly}"/><circle cx="${tip[0]}" cy="${tip[1]}" r="12" fill="${d.accent || "#4ADE80"}"/></svg>
+        ${d.callout ? `<div class="card-sub">${d.callout}</div>` : ""}
+      </div>`;
+    return;
+  }
+
+  if (card.component === "stat_hero_card") {
+    const d = card.data || {};
+    const themeClass = `theme-${card.theme || "navy_terminal"}`;
+    layer.innerHTML = `
+      <div class="evidence-card ${themeClass}" style="opacity:${enterT}; transform:translateY(${(1-enterT)*20}px);">
+        <div class="card-kicker">${d.kicker || "KEY METRIC"}</div>
+        <div class="card-big-num" style="font-size:102px; line-height:110px; color:${d.color || "#F2C66D"}; margin:18px 0;">${d.big_value || ""}</div>
+        <div class="divider"></div>
+        <div class="card-sub">${d.subtitle || ""}</div>
+      </div>`;
+    return;
+  }
+
+  if (card.component === "cause_effect_nodes") {
+    const nodes = [
+      { id: "node_1", ev: events[0], step: "01", title: "-$120 Normal Loss", sub: "Planned -1R stop-out", accent: "#94A3B8" },
+      { id: "node_2", ev: events[1], step: "02", title: "3x Lot Size", sub: "Emotional revenge sizing", accent: "#F2C66D" },
+      { id: "node_3", ev: events[2], step: "03", title: "Sideways Chop (06:12)", sub: "Zero clean A+ setup", accent: "#F87171" },
+      { id: "node_4", ev: events[3], step: "04", title: "90% Seal Their Fate", sub: "Stop-loss about to break", accent: "#EF4444" }
+    ];
+
+    const nodesHtml = nodes.map((n, idx) => {
+      const visible = n.ev && f >= n.ev.frame;
+      const t = visible ? easeOutCubic((f - n.ev.frame) / 6) : 0;
+      const isPulse = idx === 3 && visible;
+      return `
+        <div style="background:${isPulse ? "rgba(239,68,68,0.22)" : "rgba(255,255,255,0.06)"}; border:2px solid ${visible ? n.accent : "rgba(255,255,255,0.1)"}; border-radius:20px; padding:24px 28px; display:flex; align-items:center; gap:24px; opacity:${visible ? t : 0.22}; transform:translateX(${visible ? (1-t)*24 : 0}px);">
+          <div style="width:62px; height:62px; border-radius:16px; background:${n.accent}; color:#111827; font-family:Consolas,monospace; font-size:30px; font-weight:900; display:flex; align-items:center; justify-content:center; flex-shrink:0;">${n.step}</div>
+          <div>
+            <div style="font-size:38px; font-weight:800; color:#FFFFFF; line-height:44px;">${n.title}</div>
+            <div style="font-size:28px; color:#CBD5E1; margin-top:4px;">${n.sub}</div>
+          </div>
+        </div>
+        ${idx < 3 ? `<div style="height:24px; display:flex; justify-content:center; align-items:center; color:#FCA5A5; font-size:28px; font-weight:900; opacity:${visible ? 1 : 0.25};">↓</div>` : ""}
+      `;
+    }).join("");
+
+    layer.innerHTML = `
+      <div class="evidence-card theme-crimson_trap" style="padding:36px; opacity:${enterT}; justify-content:center; gap:6px;">
+        <div class="card-kicker" style="color:#FCA5A5; margin-bottom:10px;">THE 4-CLICK TILT CHAIN</div>
+        ${nodesHtml}
+      </div>
+    `;
+    return;
+  }
+
+  if (card.component === "full_stop_drag_cutaway") {
+    const dropEv = eventProgress(events, "candle_drop", f, 36);
+    const grabEv = eventProgress(events, "cursor_grab_sl", f, 12);
+    const dragEv = eventProgress(events, "drag_sl_lower", f, 28);
+    const delEv  = eventProgress(events, "delete_sl_line", f, 10);
+
+    const slY = dragEv.active ? 500 + 210 * easeOutCubic(dragEv.t) : 500;
+    const pnl = dropEv.active ? -120 - Math.round(240 * easeOutCubic(dropEv.t)) : -120;
+    const curX = grabEv.active ? 640 : 780;
+    const curY = grabEv.active ? slY : 320;
+
+    layer.innerHTML = `
+      <div class="evidence-card theme-crimson_trap" style="background:linear-gradient(160deg,#1F0D10 0%,#120608 100%); opacity:${enterT};">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="card-kicker" style="color:#FCA5A5;">LIVE POSITION (3X SIZE)</span>
+          <span style="font-family:Consolas,monospace; font-size:52px; font-weight:900; color:#EF4444;">-$${Math.abs(pnl)}</span>
+        </div>
+
+        <svg viewBox="0 0 848 760" style="width:100%; height:740px;">
+          <!-- Entry Line -->
+          <line x1="40" y1="210" x2="810" y2="210" stroke="#24B6A5" stroke-width="3" stroke-dasharray="10 8" />
+          <text x="52" y="195" fill="#24B6A5" font-family="Consolas,monospace" font-size="26" font-weight="700">ENTRY (3X CHOP)</text>
+
+          <!-- Candles plunging -->
+          <rect x="130" y="210" width="44" height="80" rx="6" fill="#4ADE80" />
+          <rect x="230" y="220" width="44" height="125" rx="6" fill="#EF4444" />
+          <rect x="330" y="300" width="44" height="135" rx="6" fill="#EF4444" />
+          <rect x="430" y="370" width="44" height="${120 + (dropEv.active ? 140 * easeOutCubic(dropEv.t) : 0)}" rx="6" fill="#EF4444" />
+          <rect x="530" y="${430 + (dropEv.active ? 80 * easeOutCubic(dropEv.t) : 0)}" width="44" height="${110 + (dropEv.active ? 110 * easeOutCubic(dropEv.t) : 0)}" rx="6" fill="#DC2626" />
+
+          <!-- Stop Loss Line -->
+          ${!delEv.active ? `
+            <line x1="40" y1="${slY}" x2="810" y2="${slY}" stroke="#EF4444" stroke-width="5" stroke-dasharray="12 8" />
+            <rect x="520" y="${slY - 30}" width="275" height="58" rx="14" fill="#EF4444" />
+            <text x="546" y="${slY + 8}" fill="#FFFFFF" font-family="Consolas,monospace" font-size="28" font-weight="800">STOP LOSS</text>
+          ` : `
+            <rect x="214" y="420" width="420" height="110" rx="20" fill="#EF4444" />
+            <text x="262" y="490" fill="#FFFFFF" font-family="Consolas,monospace" font-size="48" font-weight="900">STOP DELETED</text>
+          `}
+
+          <!-- Cursor Pointer -->
+          <polygon points="${curX},${curY} ${curX},${curY+44} ${curX+14},${curY+34} ${curX+28},${curY+50} ${curX+36},${curY+43} ${curX+22},${curY+27} ${curX+38},${curY+24}" fill="#FFFFFF" stroke="#111827" stroke-width="3" />
+        </svg>
+
+        <div class="card-sub" style="color:#FCA5A5; text-align:center;">
+          ${delEv.active ? "Risk is now completely uncapped." : "Dragging stop lower instead of taking the hit..."}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (card.component === "broker_lockout_ui") {
+    const strikeEv = eventProgress(events, "strike_row", f, 6);
+    const dllEv = eventProgress(events, "reveal_row", f, 7);
+    const toggleEv = eventProgress(events, "flip_toggle", f, 6);
+    const passEv = eventProgress(events, "show_badge", f, 8);
+
+    const knobX = toggleEv.active ? (6 + 52 * easeOutCubic(toggleEv.t)) : 6;
+    const toggleBg = toggleEv.active ? "#4ADE80" : "#475569";
+
+    layer.innerHTML = `
+      <div class="evidence-card theme-forest_authority" style="opacity:${enterT};">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="card-kicker" style="color:#A7F3D0;">BROKER RISK GUARD</span>
+          ${passEv.active ? `<span style="padding:10px 24px; border-radius:999px; background:#4ADE80; color:#052E16; font-family:Consolas,monospace; font-size:28px; font-weight:900; transform:scale(${0.7 + 0.3 * easeOutBack(passEv.t)});">PASS · LOCKED</span>` : ""}
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:24px; margin:20px 0;">
+          <div style="padding:26px 30px; border-radius:20px; background:rgba(0,0,0,0.24); border:2px solid ${strikeEv.active ? "rgba(248,113,113,0.45)" : "rgba(255,255,255,0.12)"}; display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:36px; font-weight:700; color:${strikeEv.active ? "#94A3B8" : "#FFFFFF"}; text-decoration:${strikeEv.active ? "line-through" : "none"};">Willpower Mid-Tilt</span>
+            <span style="font-family:Consolas,monospace; font-size:30px; font-weight:800; color:#F87171;">${strikeEv.active ? "FAILS" : "UNRELIABLE"}</span>
+          </div>
+
+          <div style="padding:28px 30px; border-radius:20px; background:${dllEv.active ? "rgba(74,222,128,0.14)" : "rgba(0,0,0,0.18)"}; border:2.5px solid ${dllEv.active ? "#4ADE80" : "rgba(255,255,255,0.12)"}; display:flex; justify-content:space-between; align-items:center; opacity:${dllEv.active ? easeOutCubic(dllEv.t) : 0.25};">
+            <div>
+              <div style="font-size:38px; font-weight:800; color:#FFFFFF;">Daily Loss Lockout</div>
+              <div style="font-family:Consolas,monospace; font-size:28px; color:#A7F3D0; margin-top:4px;">HARD STOP: 2 LOSSES</div>
+            </div>
+            <div style="width:112px; height:58px; border-radius:999px; background:${toggleBg}; position:relative; flex-shrink:0;">
+              <div style="width:46px; height:46px; border-radius:50%; background:#FFFFFF; position:absolute; top:6px; left:${knobX}px; box-shadow:0 4px 10px rgba(0,0,0,0.3);"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-sub" style="color:#D1FAE5;">Platform locks Trade #3 before tilt begins.</div>
+      </div>
+    `;
+    return;
+  }
+
+  layer.innerHTML = "";
+}
+
+function getTargetCharBox(scene, f) {
+  if (!scene.character) return null;
+  if (scene.camera_mode === "A-ROLL-CENTER") {
+    return { x: 130, y: 760, w: 820, h: 612, circle: false, railY: 0 };
+  }
+  if (scene.camera_mode === "HYBRID-CORNER") {
+    const x = scene.character.zone === "bottom_left" ? 75 : 425;
+    return { x, y: 1095, w: 580, h: 433, circle: false, railY: 0 };
+  }
+  if (scene.camera_mode === "B-ROLL-CIRCLE") {
+    const progress = clamp((f - scene.start_frame) / Math.max(1, scene.end_frame - scene.start_frame), 0, 1);
+    const railY = 500 + 680 * progress;
+    return { x: 42, y: railY, w: 156, h: 156, circle: true, railY };
+  }
+  return null;
+}
+
+const CHAR_BUF = document.createElement("canvas");
+CHAR_BUF.width = 1200;
+CHAR_BUF.height = 896;
+const CHAR_BUF_CTX = CHAR_BUF.getContext("2d");
+
+function renderCharacter(scene, prevScene, f) {
+  const wrap = document.getElementById("character-wrap");
+  const canvas = document.getElementById("character-canvas");
+  const ctx = canvas.getContext("2d");
+
+  if (!scene.character) {
+    wrap.style.display = "none";
+    return;
+  }
+  wrap.style.display = "block";
+
+  const target = getTargetCharBox(scene, f);
+  const transLen = scene.character.enter_transition_frames || 0;
+  let box = { ...target };
+
+  if (transLen > 0 && prevScene && prevScene.character && (f - scene.start_frame) < transLen) {
+    const prevBox = getTargetCharBox(prevScene, scene.start_frame - 1);
+    if (prevBox) {
+      const t = easeOutCubic((f - scene.start_frame) / transLen);
+      box.x = prevBox.x + (target.x - prevBox.x) * t;
+      box.y = prevBox.y + (target.y - prevBox.y) * t;
+      box.w = prevBox.w + (target.w - prevBox.w) * t;
+      box.h = prevBox.h + (target.h - prevBox.h) * t;
+    }
+  }
+
+  // Subtle breathing drift (<5px) & micro tilt (<0.5 deg)
+  const driftY = Math.sin(f * 0.09) * 4.0;
+  const tiltDeg = Math.sin(f * 0.06) * 0.45;
+
+  wrap.style.left = `${box.x}px`;
+  wrap.style.top = `${box.y + driftY}px`;
+  wrap.style.width = `${box.w}px`;
+  wrap.style.height = `${box.h}px`;
+  wrap.style.transform = `rotate(${tiltDeg}deg)`;
+
+  if (box.circle) {
+    wrap.style.borderRadius = "50%";
+    wrap.style.overflow = "hidden";
+    wrap.style.border = "5px solid #102035";
+    wrap.style.background = "#F6F2E9";
+    wrap.style.boxShadow = "0 12px 28px rgba(16,32,53,0.22)";
+    wrap.style.webkitMaskImage = "none";
+  } else {
+    wrap.style.borderRadius = "0";
+    wrap.style.overflow = "visible";
+    wrap.style.border = "none";
+    wrap.style.background = "transparent";
+    wrap.style.boxShadow = "none";
+    wrap.style.webkitMaskImage = "linear-gradient(to bottom, rgba(0,0,0,1) 76%, rgba(0,0,0,0) 99%)";
+  }
+
+  // Composite pose + mouth + blink onto fixed 1200x896 buffer
+  let poseFile = BUNDLE.sprite_files["00_base"];
+  for (const pt of scene.character.pose_timeline) {
+    if (f >= pt.start_frame && f <= pt.end_frame) {
+      poseFile = pt.pose_asset;
+      break;
+    }
+  }
+
+  CHAR_BUF_CTX.clearRect(0, 0, 1200, 896);
+  const poseImg = IMAGES[poseFile] || IMAGES["00_base"];
+  CHAR_BUF_CTX.drawImage(poseImg, 0, 0, 1200, 896);
+
+  const visemeKey = BUNDLE.visemes[f] || "00_base";
+  if (visemeKey !== "00_base" && IMAGES[visemeKey]) {
+    CHAR_BUF_CTX.drawImage(IMAGES[visemeKey], 540, 398, 132, 124, 540, 398, 132, 124);
+  }
+
+  const blinkRanges = BUNDLE.schema.blink_frames.closed_ranges || [];
+  const isBlinking = blinkRanges.some(([a, b]) => f >= a && f <= b);
+  if (isBlinking && IMAGES["06_eyes_blink_optionA"]) {
+    CHAR_BUF_CTX.drawImage(IMAGES["06_eyes_blink_optionA"], 504, 276, 204, 68, 504, 276, 204, 68);
+  }
+
+  if (box.circle) {
+    if (canvas.width !== 680 || canvas.height !== 680) {
+      canvas.width = 680;
+      canvas.height = 680;
+    }
+    ctx.clearRect(0, 0, 680, 680);
+    ctx.drawImage(CHAR_BUF, 260, 20, 680, 680, 0, 0, 680, 680);
+  } else {
+    if (canvas.width !== 1200 || canvas.height !== 896) {
+      canvas.width = 1200;
+      canvas.height = 896;
+    }
+    ctx.clearRect(0, 0, 1200, 896);
+    ctx.drawImage(CHAR_BUF, 0, 0, 1200, 896);
+  }
+}
+
+function renderCaptions(f) {
+  const el = document.getElementById("caption-layer");
+  const caps = BUNDLE.schema.captions || [];
+  const active = caps.find(c => f >= c.start_frame && f <= c.end_frame);
+  if (!active) {
+    el.innerHTML = "";
+    return;
+  }
+  let html = active.text;
+  for (const em of (active.emphasis || [])) {
+    if (html.includes(em)) {
+      html = html.replace(em, `<span class="cap-emph">${em}</span>`);
+    }
+  }
+  el.innerHTML = `<div class="caption-box">${html}</div>`;
+}
+
+window.renderFrame = function(f) {
+  const { scene, prevScene } = getSceneAtFrame(f);
+  const bg = document.getElementById("bg-layer");
+  bg.className = scene.background === "dark_terminal"
+    ? "bg-dark-terminal"
+    : scene.background === "crimson_alert"
+    ? "bg-crimson-alert"
+    : "bg-warm-grid";
+
+  renderHeadline(scene, f);
+  renderCard(scene, f);
+  renderCharacter(scene, prevScene, f);
+  renderCaptions(f);
+  return true;
+};
+</script>
+</body>
+</html>

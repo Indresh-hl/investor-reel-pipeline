@@ -1,0 +1,892 @@
+{
+  "id": "blown-account-14-min-001",
+  "title": "Anatomy of a Blown Account in 14 Minutes",
+  "timing_status": "AUDIO_LOCKED",
+  "fps": 30,
+  "duration_seconds": 49.32,
+  "duration_frames": 1480,
+  "canvas": {
+    "width": 1080,
+    "height": 1920
+  },
+  "audio_targets": {
+    "raw_narration_file": "audio/video_01_narration_raw.wav",
+    "sample_rate_hz": 24000,
+    "measured_peak_dbfs": -0.93,
+    "measured_rms_dbfs": -18.48,
+    "spoken_words": 119,
+    "actual_wpm": 144.8,
+    "post_master_target_lufs": [
+      -16,
+      -14
+    ],
+    "post_master_max_true_peak_dbtp": -1.0,
+    "loop_trim_frames_optional": {
+      "trim_leading_frames": [
+        0,
+        7
+      ],
+      "trim_trailing_frames": [
+        1469,
+        1479
+      ]
+    }
+  },
+  "tokens": {
+    "surfaces": {
+      "warm_grid": {
+        "bg": "#F6F2E9",
+        "grid": "#E6E0D3",
+        "ink": "#111827"
+      },
+      "dark_terminal": {
+        "bg": "#0C0B12",
+        "ink": "#F8FAFC"
+      },
+      "crimson_alert": {
+        "bg": "#1F0D10",
+        "ink": "#FCA5A5"
+      }
+    },
+    "cards": {
+      "navy_terminal": {
+        "bg": "#102035",
+        "accent": "#24B6A5",
+        "amber": "#F2C66D",
+        "danger": "#F87171"
+      },
+      "crimson_trap": {
+        "bg": "#2A1215",
+        "border": "#EF4444",
+        "danger": "#FCA5A5"
+      },
+      "forest_authority": {
+        "bg": "#1B362A",
+        "gain": "#4ADE80",
+        "muted": "#94A3B8"
+      }
+    },
+    "motion_frames": {
+      "card_enter": 8,
+      "text_reveal": 5,
+      "impact_overshoot": 8,
+      "camera_transition": 10
+    }
+  },
+  "scenes": [
+    {
+      "id": "scene_01_hook",
+      "start_frame": 0,
+      "end_frame": 104,
+      "beat": "HOOK",
+      "camera_mode": "B-ROLL-FULL",
+      "background": "dark_terminal",
+      "headline": {
+        "lines": [
+          "4 MONTHS WIPED",
+          "in 14 minutes"
+        ],
+        "emphasis_word": "in 14 minutes",
+        "emphasis_style": "italic_serif_red"
+      },
+      "card": {
+        "component": "full_equity_crash",
+        "theme": "dark_terminal",
+        "events": [
+          {
+            "frame": 0,
+            "action": "draw_equity_ramp",
+            "value": "+$4,120"
+          },
+          {
+            "frame": 38,
+            "action": "stall_and_slam_timer",
+            "timer": "00:00"
+          },
+          {
+            "frame": 65,
+            "action": "tick_timer",
+            "timer": "00:14:00"
+          }
+        ]
+      },
+      "sfx": [
+        {
+          "frame": 8,
+          "cue": "stopwatch_tick"
+        },
+        {
+          "frame": 38,
+          "cue": "sub_thud"
+        }
+      ],
+      "character": null
+    },
+    {
+      "id": "scene_02_mind_read",
+      "start_frame": 105,
+      "end_frame": 320,
+      "beat": "FORESIGHT_MIND_READ",
+      "camera_mode": "A-ROLL-CENTER",
+      "background": "warm_grid",
+      "headline": {
+        "lines": [
+          "NOT YOUR",
+          "strategy"
+        ],
+        "emphasis_word": "strategy",
+        "emphasis_style": "italic_serif_teal"
+      },
+      "card": {
+        "component": "floating_pill_stack",
+        "theme": "navy_terminal",
+        "events": [
+          {
+            "frame": 194,
+            "action": "pop_pill",
+            "label": "4 CLICKS"
+          },
+          {
+            "frame": 288,
+            "action": "pop_pill",
+            "label": "14 MINUTES"
+          }
+        ]
+      },
+      "sfx": [
+        {
+          "frame": 194,
+          "cue": "ui_pop"
+        }
+      ],
+      "character": {
+        "zone": {
+          "x": 210,
+          "y": 860,
+          "w": 660,
+          "h": 760
+        },
+        "enter_transition_frames": 0,
+        "pose_timeline": [
+          {
+            "start_frame": 105,
+            "end_frame": 193,
+            "pose_asset": "09_pose_shrug - Shrug Reaction (Two Hands Palms Up with Lifted Shoulders).png"
+          },
+          {
+            "start_frame": 194,
+            "end_frame": 320,
+            "pose_asset": "08_pose_explain - Explaining Gesture (Left Hand Palm Up at Chest Height).png"
+          }
+        ],
+        "rest_mouth_frames": [
+          [
+            110,
+            120
+          ],
+          [
+            158,
+            170
+          ],
+          [
+            178,
+            195
+          ],
+          [
+            283,
+            286
+          ],
+          [
+            313,
+            320
+          ]
+        ]
+      }
+    },
+    {
+      "id": "scene_03_click_one",
+      "start_frame": 321,
+      "end_frame": 550,
+      "beat": "BEAT_1_BUT",
+      "camera_mode": "HYBRID-CORNER",
+      "background": "warm_grid",
+      "headline": {
+        "lines": [
+          "CLICK 1:",
+          "-$120 stop-out"
+        ],
+        "emphasis_word": "-$120 stop-out",
+        "emphasis_style": "italic_serif_red"
+      },
+      "card": {
+        "component": "pnl_counter_card",
+        "theme": "navy_terminal",
+        "zone": {
+          "x": 108,
+          "y": 570,
+          "w": 792,
+          "h": 570
+        },
+        "events": [
+          {
+            "frame": 321,
+            "action": "enter_card",
+            "value": "+$4,120"
+          },
+          {
+            "frame": 355,
+            "action": "apply_trade",
+            "delta": "-$120",
+            "r_multiple": "-1R"
+          },
+          {
+            "frame": 485,
+            "action": "pulse_button",
+            "label": "RE-ENTER NOW"
+          }
+        ]
+      },
+      "sfx": [
+        {
+          "frame": 355,
+          "cue": "stop_beep"
+        },
+        {
+          "frame": 436,
+          "cue": "tension_hum"
+        }
+      ],
+      "character": {
+        "zone": {
+          "x": 470,
+          "y": 1190,
+          "w": 450,
+          "h": 510
+        },
+        "enter_transition_frames": 10,
+        "pose_timeline": [
+          {
+            "start_frame": 321,
+            "end_frame": 430,
+            "pose_asset": "07_pose_point - Pointing Gesture (Left Hand Index Finger Extended Up-Left to Chart).png"
+          },
+          {
+            "start_frame": 431,
+            "end_frame": 550,
+            "pose_asset": "09_pose_shrug - Shrug Reaction (Two Hands Palms Up with Lifted Shoulders).png"
+          }
+        ],
+        "rest_mouth_frames": [
+          [
+            321,
+            327
+          ],
+          [
+            344,
+            354
+          ],
+          [
+            419,
+            435
+          ],
+          [
+            472,
+            481
+          ],
+          [
+            505,
+            516
+          ],
+          [
+            538,
+            550
+          ]
+        ]
+      }
+    },
+    {
+      "id": "scene_04_rehook_chop",
+      "start_frame": 551,
+      "end_frame": 764,
+      "beat": "BEAT_2_THEREFORE_REHOOK",
+      "camera_mode": "B-ROLL-CIRCLE",
+      "background": "warm_grid",
+      "headline": {
+        "lines": [
+          "CLICK 2-3:",
+          "3x size in chop"
+        ],
+        "emphasis_word": "3x size",
+        "emphasis_style": "italic_serif_red"
+      },
+      "card": {
+        "component": "cause_effect_nodes",
+        "theme": "crimson_trap",
+        "zone": {
+          "x": 96,
+          "y": 460,
+          "w": 888,
+          "h": 860
+        },
+        "events": [
+          {
+            "frame": 555,
+            "action": "show_node",
+            "id": "node_1",
+            "label": "-$120 Loss"
+          },
+          {
+            "frame": 586,
+            "action": "show_node",
+            "id": "node_2",
+            "label": "3x Lot Size"
+          },
+          {
+            "frame": 635,
+            "action": "show_node",
+            "id": "node_3",
+            "label": "Sideways Chop (06:12)"
+          },
+          {
+            "frame": 689,
+            "action": "pulse_node",
+            "id": "node_4",
+            "label": "90% Seal Their Fate"
+          }
+        ]
+      },
+      "sfx": [
+        {
+          "frame": 586,
+          "cue": "click_triple"
+        },
+        {
+          "frame": 689,
+          "cue": "riser_whoosh"
+        }
+      ],
+      "character": {
+        "zone": {
+          "x": 104,
+          "y": 1420,
+          "w": 150,
+          "h": 150,
+          "mask": "circle",
+          "rail_x": 104
+        },
+        "enter_transition_frames": 10,
+        "pose_timeline": [
+          {
+            "start_frame": 551,
+            "end_frame": 764,
+            "pose_asset": "08_pose_explain - Explaining Gesture (Left Hand Palm Up at Chest Height).png"
+          }
+        ],
+        "rest_mouth_frames": [
+          [
+            551,
+            561
+          ],
+          [
+            574,
+            582
+          ],
+          [
+            615,
+            618
+          ],
+          [
+            670,
+            688
+          ],
+          [
+            750,
+            764
+          ]
+        ]
+      }
+    },
+    {
+      "id": "scene_05_delete_stop",
+      "start_frame": 765,
+      "end_frame": 905,
+      "beat": "BEAT_3_BUT_CLIMAX",
+      "camera_mode": "B-ROLL-FULL",
+      "background": "crimson_alert",
+      "headline": {
+        "lines": [
+          "CLICK 4:",
+          "delete the stop"
+        ],
+        "emphasis_word": "delete the stop",
+        "emphasis_style": "italic_serif_red"
+      },
+      "card": {
+        "component": "full_stop_drag_cutaway",
+        "theme": "crimson_alert",
+        "events": [
+          {
+            "frame": 772,
+            "action": "candle_drop",
+            "floating_pnl": "-$360"
+          },
+          {
+            "frame": 808,
+            "action": "cursor_grab_sl"
+          },
+          {
+            "frame": 840,
+            "action": "drag_sl_lower"
+          },
+          {
+            "frame": 872,
+            "action": "delete_sl_line"
+          }
+        ]
+      },
+      "sfx": [
+        {
+          "frame": 810,
+          "cue": "drag_scrape"
+        },
+        {
+          "frame": 872,
+          "cue": "glass_crack"
+        }
+      ],
+      "character": null
+    },
+    {
+      "id": "scene_06_liquidated",
+      "start_frame": 906,
+      "end_frame": 1064,
+      "beat": "SPIRAL_RESULT",
+      "camera_mode": "HYBRID-CORNER",
+      "background": "warm_grid",
+      "headline": {
+        "lines": [
+          "14 MINUTES:",
+          "back to $0"
+        ],
+        "emphasis_word": "$0",
+        "emphasis_style": "italic_serif_red"
+      },
+      "card": {
+        "component": "pnl_counter_card",
+        "theme": "crimson_trap",
+        "zone": {
+          "x": 108,
+          "y": 570,
+          "w": 792,
+          "h": 570
+        },
+        "events": [
+          {
+            "frame": 952,
+            "action": "count_down",
+            "from": "+$4,120",
+            "to": "-$4,920"
+          },
+          {
+            "frame": 1035,
+            "action": "slam_stamp",
+            "text": "LIQUIDATED",
+            "angle_deg": -8
+          }
+        ]
+      },
+      "sfx": [
+        {
+          "frame": 1035,
+          "cue": "margin_chime"
+        },
+        {
+          "frame": 1037,
+          "cue": "stamp_thud"
+        }
+      ],
+      "character": {
+        "zone": {
+          "x": 470,
+          "y": 1190,
+          "w": 450,
+          "h": 510
+        },
+        "enter_transition_frames": 0,
+        "pose_timeline": [
+          {
+            "start_frame": 906,
+            "end_frame": 1064,
+            "pose_asset": "09_pose_shrug - Shrug Reaction (Two Hands Palms Up with Lifted Shoulders).png"
+          }
+        ],
+        "rest_mouth_frames": [
+          [
+            906,
+            933
+          ],
+          [
+            939,
+            953
+          ],
+          [
+            981,
+            995
+          ],
+          [
+            1027,
+            1034
+          ],
+          [
+            1053,
+            1064
+          ]
+        ]
+      }
+    },
+    {
+      "id": "scene_07_payoff_dll",
+      "start_frame": 1065,
+      "end_frame": 1387,
+      "beat": "PAYOFF_EXTREME_VALUE",
+      "camera_mode": "HYBRID-CORNER",
+      "background": "warm_grid",
+      "headline": {
+        "lines": [
+          "WILLPOWER FAILS.",
+          "Lockouts work."
+        ],
+        "emphasis_word": "Lockouts work.",
+        "emphasis_style": "italic_serif_green"
+      },
+      "card": {
+        "component": "broker_lockout_ui",
+        "theme": "forest_authority",
+        "zone": {
+          "x": 108,
+          "y": 570,
+          "w": 792,
+          "h": 570
+        },
+        "events": [
+          {
+            "frame": 1065,
+            "action": "enter_card",
+            "title": "BROKER RISK GUARD"
+          },
+          {
+            "frame": 1152,
+            "action": "strike_row",
+            "label": "Willpower Mid-Tilt: FAILS"
+          },
+          {
+            "frame": 1241,
+            "action": "reveal_row",
+            "label": "Daily Loss Lockout: 2 LOSSES"
+          },
+          {
+            "frame": 1353,
+            "action": "flip_toggle",
+            "state": "ON"
+          },
+          {
+            "frame": 1368,
+            "action": "show_badge",
+            "label": "PASS / LOCKED"
+          }
+        ]
+      },
+      "sfx": [
+        {
+          "frame": 1353,
+          "cue": "vault_lock_click"
+        },
+        {
+          "frame": 1368,
+          "cue": "success_chime"
+        }
+      ],
+      "character": {
+        "zone": {
+          "x": 470,
+          "y": 1190,
+          "w": 450,
+          "h": 510
+        },
+        "enter_transition_frames": 0,
+        "pose_timeline": [
+          {
+            "start_frame": 1065,
+            "end_frame": 1225,
+            "pose_asset": "08_pose_explain - Explaining Gesture (Left Hand Palm Up at Chest Height).png"
+          },
+          {
+            "start_frame": 1226,
+            "end_frame": 1344,
+            "pose_asset": "07_pose_point - Pointing Gesture (Left Hand Index Finger Extended Up-Left to Chart).png"
+          },
+          {
+            "start_frame": 1345,
+            "end_frame": 1387,
+            "pose_asset": "10_pose_thumbs_up - Thumbs Up Gesture (Compact Left Hand Thumbs Up Beside Chest).png"
+          }
+        ],
+        "rest_mouth_frames": [
+          [
+            1065,
+            1076
+          ],
+          [
+            1138,
+            1150
+          ],
+          [
+            1218,
+            1239
+          ],
+          [
+            1340,
+            1352
+          ],
+          [
+            1377,
+            1387
+          ]
+        ]
+      }
+    },
+    {
+      "id": "scene_08_cta_loop",
+      "start_frame": 1388,
+      "end_frame": 1479,
+      "beat": "CTA_LOOP_BRIDGE",
+      "camera_mode": "A-ROLL-CENTER",
+      "background": "warm_grid",
+      "headline": {
+        "lines": [
+          "SEND TO A",
+          "trading friend"
+        ],
+        "emphasis_word": "trading friend",
+        "emphasis_style": "italic_serif_amber"
+      },
+      "card": {
+        "component": "floating_pill_stack",
+        "theme": "forest_authority",
+        "events": [
+          {
+            "frame": 1398,
+            "action": "pop_pill",
+            "label": "2-LOSS LOCKOUT = SAVED"
+          },
+          {
+            "frame": 1465,
+            "action": "morph_loop_seed",
+            "target": "trade_1_setup"
+          }
+        ]
+      },
+      "sfx": [
+        {
+          "frame": 1388,
+          "cue": "smooth_whoosh"
+        }
+      ],
+      "character": {
+        "zone": {
+          "x": 210,
+          "y": 860,
+          "w": 660,
+          "h": 760
+        },
+        "enter_transition_frames": 10,
+        "pose_timeline": [
+          {
+            "start_frame": 1388,
+            "end_frame": 1458,
+            "pose_asset": "11_pose_wave - Waving Gesture (Upright Open Palm Raised Beside Head).png"
+          },
+          {
+            "start_frame": 1459,
+            "end_frame": 1479,
+            "pose_asset": "00_base - Neutral Master (Closed Mouth for Silence and M-B-P Sounds).png"
+          }
+        ],
+        "rest_mouth_frames": [
+          [
+            1388,
+            1398
+          ],
+          [
+            1432,
+            1441
+          ],
+          [
+            1469,
+            1479
+          ]
+        ]
+      }
+    }
+  ],
+  "blink_frames": {
+    "asset": "06_eyes_blink_optionA - Blink Gesture (Closed Eyelid Curves Inside Glasses Frames).png",
+    "closed_ranges": [
+      [
+        140,
+        143
+      ],
+      [
+        236,
+        239
+      ],
+      [
+        348,
+        350
+      ],
+      [
+        452,
+        455
+      ],
+      [
+        564,
+        566
+      ],
+      [
+        668,
+        671
+      ],
+      [
+        928,
+        931
+      ],
+      [
+        1024,
+        1026
+      ],
+      [
+        1128,
+        1131
+      ],
+      [
+        1232,
+        1234
+      ],
+      [
+        1336,
+        1339
+      ],
+      [
+        1434,
+        1436
+      ]
+    ]
+  },
+  "captions": [
+    {
+      "start_frame": 8,
+      "end_frame": 89,
+      "text": "Nobody blows their trading account on trade number one.",
+      "emphasis": [
+        "trade number one"
+      ]
+    },
+    {
+      "start_frame": 121,
+      "end_frame": 178,
+      "text": "Before blaming your strategy\u2014no.",
+      "emphasis": [
+        "strategy"
+      ]
+    },
+    {
+      "start_frame": 194,
+      "end_frame": 312,
+      "text": "Four clicks after one normal loss wipe everything in 14 minutes.",
+      "emphasis": [
+        "Four clicks",
+        "14 minutes"
+      ]
+    },
+    {
+      "start_frame": 327,
+      "end_frame": 418,
+      "text": "Click one: a planned $120 stop-out.",
+      "emphasis": [
+        "$120"
+      ]
+    },
+    {
+      "start_frame": 436,
+      "end_frame": 538,
+      "text": "But instead of closing charts, your ego says, \"Make it back now.\"",
+      "emphasis": [
+        "Make it back now"
+      ]
+    },
+    {
+      "start_frame": 562,
+      "end_frame": 670,
+      "text": "Therefore, you triple your size inside messy sideways chop.",
+      "emphasis": [
+        "triple your size"
+      ]
+    },
+    {
+      "start_frame": 689,
+      "end_frame": 752,
+      "text": "And here is where 90% seal their fate:",
+      "emphasis": [
+        "90%"
+      ]
+    },
+    {
+      "start_frame": 772,
+      "end_frame": 901,
+      "text": "Price dips again\u2014but accepting that loss hurts too much, so you delete your stop.",
+      "emphasis": [
+        "delete your stop"
+      ]
+    },
+    {
+      "start_frame": 952,
+      "end_frame": 1053,
+      "text": "Fourteen minutes later... four months of gains hit zero.",
+      "emphasis": [
+        "zero"
+      ]
+    },
+    {
+      "start_frame": 1075,
+      "end_frame": 1138,
+      "text": "Therefore, stop promising you'll stay calm.",
+      "emphasis": [
+        "stay calm"
+      ]
+    },
+    {
+      "start_frame": 1152,
+      "end_frame": 1218,
+      "text": "Biology shuts willpower off mid-tilt.",
+      "emphasis": [
+        "Biology"
+      ]
+    },
+    {
+      "start_frame": 1241,
+      "end_frame": 1377,
+      "text": "Turn on an automated two-loss daily lockout before open\u2014so it locks you out.",
+      "emphasis": [
+        "two-loss daily lockout"
+      ]
+    },
+    {
+      "start_frame": 1398,
+      "end_frame": 1468,
+      "text": "Send this to a trading friend\u2014because without this rule...",
+      "emphasis": [
+        "trading friend"
+      ]
+    }
+  ]
+}
