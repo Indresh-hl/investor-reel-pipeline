@@ -25,16 +25,19 @@ This skill **layers directly on top of `short-form-scriptwriter`**. Keep `short-
    - Direct the edit like a professional human talking-head video: **cut dynamically between centered direct-to-camera A-Roll, corner presenter + Evidence Card splits, circular avatar badges over wide charts/diagrams, and brief full-screen B-Roll cutaways**.
    - Keep the character visible for **`~85–90%` of total runtime** across `A-ROLL-CENTER`, `HYBRID-CORNER`, and `B-ROLL-CIRCLE`, reserving `B-ROLL-FULL` for `2–4s` high-impact visual arrests (e.g., Frame-1 liquidation flashes, dragged stop-losses, or broker lockout toggles).
 
-2. **Dual-Layer Background Rule (Grid Paper vs. Full B-Roll):**
-   - **Whenever the Investor character is on screen** (`A-ROLL-CENTER`, `HYBRID-CORNER`, `B-ROLL-CIRCLE`): the canvas MUST remain on your signature **Warm Grid-Paper (`#F6F2E9` with `#E6E0D3` subtle grid lines)**. Contrast and mood come from the **Evidence Card** styling.
-   - **Whenever cutting to `B-ROLL-FULL` (no character on screen):** the full-screen canvas adapts freely to the motion graphic (e.g., Dark-Mode Trading Terminal `#0C0B12` / `#102035`, Crimson Liquidation Alert `#1F0D10`, or Warm Grid-Paper if the full-screen shot is a clean diagram).
+2. **Visual Hook & Surface Rule (`0–3s` Hook Hold + Dynamic Backgrounds):**
+   - **Mandatory `0–3s` Visual Hook (`f0–f90`):** Never open the first 3 seconds with static floating pills over blank canvas space. Frame `0` must launch an animated chart, ledger divergence, counter, gauge, or `B-ROLL-FULL` / `HYBRID-CORNER` visual hook (`hook_divergence_card`, `full_equity_crash`, `pnl_counter_card`) built to hold muted viewers across `0–3s`.
+   - **Adaptive Hook Background:** Choose the `scene_01_hook` canvas (`dark_terminal` / `crimson_alert` vs. editorial `warm_grid`) based on the topic mood—deploy high-contrast dark mode when risk/loss urgency demands it, and keep `warm_grid` when clean/educational beats fit better, using a sharp pattern-interrupt cut into Scene 2 (`~3.0–3.5s`).
+   - **Body Scenes (`Scene 2+`):** Whenever the Investor character is on screen (`A-ROLL-CENTER`, `HYBRID-CORNER`, `B-ROLL-CIRCLE`), the canvas stays on **Warm Grid-Paper (`#F6F2E9` with `#E6E0D3` subtle grid lines)** while contrast shifts come from the **Evidence Card** styling. In `B-ROLL-FULL` cutaways, the full-screen canvas adapts freely.
 
-3. **Standardized Trading Units & Anti-Guru Credibility:**
+3. **Standardized Trading Units, Anti-Guru Credibility & Grounded Storytelling:**
    - Standardize all monetary, risk, and chart examples to **USD (`$`)**, **percentages (`%`)**, and **`R`-multiples (`-1R`, `+2.5R`)** across `NQ/ES`, `EURUSD/XAUUSD`, and `BTC/SOL`.
-   - Enforce **anti-guru realism**: use odd, measured numbers (`-$413`, `14 minutes`, `11.11%`, `-$120`), acknowledge real execution friction (spreads, slippage, fees, trailing drawdowns), and never show lifestyle flexes or guaranteed profits.
+   - Enforce **anti-guru realism**: never invent personal trades/results, label illustrative examples explicitly as **hypothetical** (`"Take one hypothetical candle."` / `HYPOTHETICAL REPLAY`), avoid sweeping generalizations (`"Most blown accounts..."`), and use **one concrete visual contrast** (e.g., `-$400` vs. `+$1,000` on the same candle) instead of cramming 3 unrelated studies into one short reel.
+   - Use **humanized everyday phrasing** (`~115–135 words` for `45–55s` @ `~150 WPM` with breathing pauses), non-duplicate `3–6` word on-screen cues, and a complete natural ending (e.g. `"Follow Investor Isy for more content like this."`) unless a seamless loop is explicitly requested.
 
-4. **Inherited Retention Laws (`short-form-scriptwriter`):**
-   - Preserve all 12 core laws: 4-Layer Frame-1 hook, Context → Lean → Contrarian Snapback, Shaped Curiosity Gap, Explicit Foreshadowing (`<6s`), Pre-Emptive `[MIND READ]` (`<8s`), strict `BUT / THEREFORE` causal momentum (zero `"and then"`), Mid-Video Re-Hook (`40–50%`), Seamless Loop Exit, Grade 4–6 readability (`<12 words/clause`), `150–170 WPM` voice pacing (`~65–85 words` for `30s`; `112–130 words` for `45s`), `2–4s` visual/card state resets, `$5` free utility, and single non-bait CTA.
+4. **Inherited Retention Laws & Trading Overrides (`short-form-scriptwriter` + Digest):**
+   - Preserve core retention craft from `short-form-scriptwriter` (`<= 10w` scenario/mechanism hook, `BUT / THEREFORE` causal flow, Grade 4–6 readability, single non-bait CTA) while applying the **grounded trading overrides** in `../reel-pipeline/references/02_Niche_&_Style_Research_Digest.md` (Section 3) so scripts never feel staged, rushed, or lecture-heavy.
+   - Support **secondary flat-ink character sprites** via `schema.extra_sprites` (e.g., `impulse_lunge.png`, `impulse_point.png` on pure `#FFFFFF` matched to `00_base` line weight and auto-keyed by `stage.html`) for emotion/contrast hooks (`impulse_hook_scene`, `two_character_candle_contrast`).
 
 ---
 
@@ -123,7 +126,7 @@ All 14 assets are `1200 × 896` PNGs bundled in `../../assets/investor/` (relati
 | Motion Event | Duration (`Frames` / `ms`) | Behavior |
 | :--- | :--- | :--- |
 | **Evidence Card Entrance** | `8 frames` / `267 ms` | Clean slide + fade up (`easeOutCubic`). |
-| **Progressive Text / Row / Chip Reveal** | `4–6 frames` / `133–200 ms` | Reveal in exact voiceover order; never dump all labels at frame 0. |
+| **Progressive Text / Row / Chip Reveal** | `4–6 frames` or `revealWordsSlow` (`0.6–1.5s`) | Reveal in exact voiceover order; use `revealWordsSlow` with syllable/speech `word_frames` for calm word-by-word landings (`mousepad_index_card`, `impulse_hook_scene`, `two_character_candle_contrast`, `warm_editorial` pills) and `caption_style: "clean_subtle"` so captions and cards never compete. |
 | **Impact Number / Tilted Stamp Overshoot** | `6–9 frames` / `200–300 ms` | Reserve for major numerical result or trap callout (`LIQUIDATED`, `+11.1%`, `$2,000 REAL`). |
 | **Camera Mode Transition (`CENTER` ↔ `CORNER` ↔ `CIRCLE`)** | `9–12 frames` / `300–400 ms` | Smooth scale + position ease so the character feels continuously tracked across the canvas. |
 | **Cut to/from `B-ROLL-FULL`** | `0–9 frames` / `0–300 ms` | Hard `0-frame` cut for abrupt tension/hook, or `9–15 frame` (`300–500 ms`) circular/wipe reveal for chapter pivots. |
@@ -159,15 +162,17 @@ Whenever directing a trading reel using this skill, collect or infer **Video Top
 ### Part 4: `episode_schema.json` *(Generated ONLY in Phase B / Step 4 After `.wav` Inspection)*
 Create `<output_dir>/video_<NN>_episode_schema.json` (e.g. `visual production/video_<NN>_episode_schema.json`, `1080 × 1920`, `30 fps`) once `.wav` inspection is complete:
 - `id`, `title`, `timing_status`: `"AUDIO_LOCKED"`, `fps`: `30`, `duration_seconds`, `duration_frames`, `canvas`, `audio_targets` (`raw_narration_file`, `-16` to `-14 LUFS`, `-1.0 dBTP`), `tokens`
-- `scenes`: contiguous array (`start_frame`..`end_frame` covering `0` to `duration_frames - 1`) with `id`, `beat`, `camera_mode` (`A-ROLL-CENTER` | `HYBRID-CORNER` | `B-ROLL-CIRCLE` | `B-ROLL-FULL`), `background` (`warm_grid` | `dark_terminal` | `crimson_alert`), `headline` (`lines`, `emphasis_word`, `emphasis_style`), `card` (`component`, `theme`, `events` with exact audio-locked `frame` triggers), `sfx` (`[{ frame, cue }]`), and `character` (`pose_timeline`, `zone`, `scale`, `enter_transition_frames`, `rest_mouth_frames`) or `null`
+- `scenes`: contiguous array (`start_frame`..`end_frame` covering `0` to `duration_frames - 1`) with `id`, `beat`, `camera_mode` (`A-ROLL-CENTER` | `HYBRID-CORNER` | `B-ROLL-CIRCLE` | `B-ROLL-FULL`), `background` (`warm_grid` | `dark_terminal` | `crimson_alert`), `headline` (`lines`, `emphasis_word`, `emphasis_style`), `card` (`component`, `theme`, optional `bounds: { x, y, w, h }`, `events` with exact audio-locked `frame` triggers), `sfx` (`[{ frame, cue }]`), and `character` (`pose_timeline`, `zone`, optional `box: { x, y, w, h, circle }`, `enter_transition_frames`, `rest_mouth_frames`) or `null`
 - `blink_frames`: `{ "sprite": "06_eyes_blink_optionA - ...", "closed_ranges": [[a, b], ...] }` (`3–4f` holds every `2.7–3.9s`, omitted during `B-ROLL-FULL`)
-- `captions`: timed phrase groups aligned to voiceover (`start_frame`, `end_frame`, `text`, `emphasis`)
+- `captions`: timed **3–5 word live caption chunks** aligned word-by-word from `analyze_audio.py --script ... --words-out ...` (`start_frame`, `end_frame`, `text`, and `words: [{ text, start_frame, end_frame, highlight }]` where `highlight` is optional `"gold"` | `"red"` | `"green"` | `"teal"`)
 
-### Part 5: Dual Verification Gate
-1. Confirm spoken copy passed the **10-Point Pass/Fail Checklist & Scorecard (`>= 26/30`)** in `short-form-scriptwriter`.
-2. **Run the 5-Point Visual Staging Audit:**
-   - [ ] **Dynamic A-Roll / B-Roll Variety:** Uses at least 2–3 Camera Modes; character visible `~80–90%`.
-   - [ ] **Grid-Paper vs. Full B-Roll Rule:** Every character-visible beat uses Warm Grid-Paper (`#F6F2E9`); `B-ROLL-FULL` beats stay `2–4s`.
-   - [ ] **Progressive Card Continuity:** Persistent Evidence Cards reveal 1 state/row at a time (`4–6f` reveals) with `64–96 px` numbers and `36–44 px` labels in `$` / `%` / `R` (or topic-appropriate units).
-   - [ ] **Exact Sprite Rig Integrity:** Every pose key matches the exact PNG filenames in `../../assets/investor/`, with scheduled `3–4f` blinks in Phase B.
-   - [ ] **Safe-Area Compliance:** Critical elements stay within `x: 96–900`, `y: 200–1680`.
+### Part 5: Dual Verification & Contact Sheet Gate
+1. Confirm spoken copy passed the **10-Point Pass/Fail Checklist & Scorecard (`>= 26/30`)** in `short-form-scriptwriter` (and never opens with a cold question without first establishing a problem or scenario).
+2. **Run the 7-Point Visual Staging Audit:**
+   - [ ] **2–3s Credible Visual Hook Hold (`f0–f90`):** Starts with instant Frame-0 editorial trust (`audit_statement_hook`, `click_bleed_gauge_hook`, or `hook_divergence_card`/`full_equity_crash` when dark terminal urgency fits—never neon AI slop or static pills over empty canvas).
+   - [ ] **Anti-Repetition & Zero Visual Dead Air (`2–3.5s` Motion):** Never reuse the same camera sequence or stack static `two_column_compare` boxes back-to-back across videos. Break long beats into `2–3.5s` visual cuts/zooms with custom animated concepts (`stage.html` custom SVG/canvas motion) and varied `character.box` framing (`center_closeup`, `bottom_left`, `bottom_right`, left/right circles, and `35–45%` full-canvas B-roll when custom motion graphics tell the story better).
+   - [ ] **Subtle Grid Contrast (`stage.html`):** Confirm `crimson_alert` (`1px`, `5.5%` opacity over `#14090B`) and `dark_terminal` (`1px`, `4.5%` opacity over `#0B0E17`) keep the grid layer above the radial vignette without loud bright-red bloom.
+   - [ ] **Live Word-by-Word Captions:** Short 3–5 word chunks with word-level `words` arrays and semantic color highlights—zero 6-second static full-sentence blocks.
+   - [ ] **Blank-Until-Spoken Hero-Enlarge → Shrink/Dock Choreography:** Never show future rows, nodes, or result columns dimly at `0.2–0.3` opacity, and never open a long scene onto an empty box (`intro_hero`, `pareto_damage_card`, `session_volume_card`). Use smooth `revealText` synced to spoken onset frames, enlarge/highlight the active focal metric, then dock/shrink cleanly as the next point arrives (`64–96 px` numbers, `36–44 px` labels, smooth sub-pixel charts with `white-space: nowrap` badges, and dark card surfaces for `step_checklist_card`).
+   - [ ] **Zero Stamp/Text Collisions:** Never put long `right_value` text next to `stamp_badge` in `pnl_counter_card`, and always set custom `badge_text` / `dock_badge` / `negative_badge` in JSON.
+   - [ ] **Gate 3 Contact Sheet Stop:** Always compile and inspect `video_<NN>_contact_sheet.png` via `render_reel.mjs --contact-sheet` plus tight `--preview` hero frames, and get explicit user approval before running the full MP4 export (unless the user explicitly waives the stop).

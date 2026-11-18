@@ -37,14 +37,30 @@ Let `<SKILL_DIR>` be this skill folder and `<BUNDLE_ROOT>` be `../..` from `<SKI
   - 20-Video Matrix: [01_20_Video_A_Roll_B_Roll_Staging_Matrix.md](references/01_20_Video_A_Roll_B_Roll_Staging_Matrix.md)
   - Niche & Visual Research Digest (Mandatory First Read on New Machines): [02_Niche_&_Style_Research_Digest.md](references/02_Niche_&_Style_Research_Digest.md)
   - Gold-Standard Schema Template (Video #1): [video_01_episode_schema.json](references/video_01_episode_schema.json)
-- **Bundled Investor Sprites (`14` PNGs, `1200x896`):** `../../assets/investor/` (automatically discovered by `scripts/doctor.py`)
+- **Bundled Sprites (`assets/`):**
+  - `../../assets/investor/` — `14` Investor PNGs (`1200x896`, automatically discovered by `scripts/doctor.py`)
+  - `../../assets/impulse/` — Secondary flat-ink Impulse Trader PNGs (`impulse_lunge.png`, `impulse_point.png`) loaded via `schema.extra_sprites`
 - **Bundled Cross-Platform Pipeline Scripts (`scripts/`):**
   - `scripts/doctor.py` — Auto-discovers Python, Node.js, FFmpeg, headless Chromium/Edge/Chrome, and 14 sprites (`--install` attempts package-manager install; never crashes silently in restricted sandboxes)
   - `scripts/analyze_audio.py` — Converts/normalizes audio to `24kHz` mono 16-bit PCM `.wav`, reports exact duration, `round(D * 30)` frame count, levels, and silence pauses (`>= 4f`)
   - `scripts/validate_schema.py` — Validates `AUDIO_LOCKED`, WAV frame-count match (`±2f`), contiguous scenes, sprite filenames, `B-ROLL-FULL` character=`null`, blink ranges, supported card components, and SFX cues
-  - `scripts/prepare_render_data.py` — Generates procedural Web Audio / PCM sound effects + bakes white-matte alpha sprite sheets
-  - `scripts/stage.html` — High-DPI `1080x1920` deterministic HTML5 renderer (Warm Grid Paper `#F6F2E9`, 4 camera modes, Evidence Cards, exterior flood-fill keyed sprites)
-  - `scripts/render_reel.mjs` — Portable CDP frame capturer + FFmpeg muxer (`--preview` and full MP4 export; zero npm dependencies)
+  - `scripts/prepare_render_data.py` — Computes RMS/ZCR mouth visemes, generates procedural PCM UI SFX, mixes `-15 LUFS` stereo audio via FFmpeg, and stages `extra_sprites`
+  - `scripts/stage.html` — High-DPI `1080x1920` deterministic HTML5/SVG/Canvas renderer (Warm Grid Paper `#F6F2E9`, Dark/Crimson Terminal grids, 4 camera modes, `revealWordsSlow` speech-synced word reveals, `clean_subtle` captions, animated candlestick/cursor scenes, and exterior white-border flood-fill keying)
+  - `scripts/render_reel.mjs` — Portable zero-npm Node.js CDP frame capturer + FFmpeg H.264/AAC exporter (`--preview` and full MP4 export)
+
+---
+
+## How Videos Are Created (Tools & Rendering Architecture)
+
+Any AI agent using this plugin creates videos with **zero external video editors** and **zero `npm` or `pip` dependencies**, using this exact 7-tool pipeline:
+
+1. **Character & Custom Scene Art (`image-generator` + `FFmpeg` + HTML5 Canvas):** Use the 14 bundled `assets/investor/` sprites plus optional custom characters/poses generated on solid `#FFFFFF` (matched to `00_base` ink weight & flat fills), converted to PNG via `FFmpeg`, referenced in `schema.extra_sprites`, and auto-keyed transparent by `stripOuterWhiteBg` in `stage.html`.
+2. **Voiceover (`Google AI Studio gemini-3.8-flash-tts`):** Human generates `24 kHz` mono PCM WAV (`Cruz`, temp `0.78`, spelled-out numbers, `<short pause>` tags).
+3. **Silence & Duration Extraction (`Python 3` `analyze_audio.py`):** Uses stdlib `wave`, `struct`, `math` to measure exact frames (`round(D * 30)`) and silence intervals (`>= 4f`).
+4. **Word Alignment & Schema Lock (`Python 3` + `validate_schema.py`):** Aligns spoken clauses to measured silence boundaries (syllable-weighted or `faster-whisper` word onset frames) to build `video_<NN>_episode_schema.json` (`timing_status: "AUDIO_LOCKED"`), locking `rest_mouth_frames`, `blink_frames`, `captions`, and slow card `word_frames`.
+5. **Visemes, Procedural SFX & Loudness (`Python 3` `prepare_render_data.py` + `FFmpeg`):** Stepped 3-frame visemes + synthesized WAV SFX + `FFmpeg` `loudnorm=I=-15:TP=-1.0:LRA=7` stereo mix (`audio_master.wav`).
+6. **Deterministic Browser Render & MP4 Mux (`Node.js` `render_reel.mjs` + Headless `Edge/Chromium` CDP + `stage.html` + `FFmpeg`):** `Node.js` serves `stage.html` and sprites on `127.0.0.1`, connects over native WebSocket CDP to headless Edge/Chrome, steps `window.renderFrame(f)` for every frame `0..N-1`, and pipes PNG screenshots directly to `FFmpeg` (`libx264`, `-crf 18`, `yuv420p`, `1080x1920 @ 30fps`, `aac 192k`, `-movflags +faststart`).
+7. **Visual QA (`--preview` + `FFmpeg` `4x3` Contact Sheet):** Always verify representative `--preview` PNGs first, and stitch a `4x3` contact sheet from the exported MP4 (`ffmpeg -i out.mp4 -vf "fps=12/D,scale=360:640,tile=4x3"`) before delivery.
 
 ### Project Output Directory Convention
 If the active workspace already has a `visual production/` folder, write deliverables there (`visual production/{audio,output,<doc>_Director_Script.md,<doc>_Gemini_3_8_TTS_Voiceover.md,video_<NN>_episode_schema.json}`). Otherwise use `<workspace>/reel_output/` cleanly.
@@ -79,9 +95,14 @@ python "<SKILL_DIR>/scripts/doctor.py"
 
 ## Step 2A: Write & Audit Spoken Script -> STOP FOR USER APPROVAL
 
-1. Read [short-form-scriptwriter](../short-form-scriptwriter/SKILL.md).
-2. Draft the tight spoken script (`~115–145` words for `~42–55s` @ `~155–165 WPM`, Flesch-Kincaid Grade 4–6, zero guru clichés, seamless Question-Loop ending).
-3. Audit against all **10 Checkpoints** and the **6-Dimension Scorecard (`>= 26/30`)**.
+1. Read [short-form-scriptwriter](../short-form-scriptwriter/SKILL.md), [humanizer](../humanizer/SKILL.md) (if installed), and **Section 3 of [02_Niche_&_Style_Research_Digest.md](references/02_Niche_&_Style_Research_Digest.md)** (Trading Scriptwriting Methodology).
+2. Draft a tight, conversational spoken script (`~115–135` words for `~45–55s` @ `~150 WPM`, Grade 4–6 readability):
+   - Open on an **observable chart moment or cognitive trap** (`<= 10w`) — avoid sweeping unproven claims (`"Most blown accounts..."`) or cold questions without context.
+   - Prove the point with **one concrete visual contrast** (explicitly labeled *hypothetical* when illustrative) instead of cramming 3 unrelated studies.
+   - Keep speech natural and human (zero `"not X, but Y"` AI staging, zero forced `"Therefore..."` / `"But how do you..."` templates, zero em-dash clutter).
+   - Keep on-screen text to `3–6` **non-duplicate** words so cards never echo bottom captions verbatim.
+   - End cleanly on a complete natural line (e.g., `"Follow Investor Isy for more content like this."`) rather than a forced cut-off `"because—"` loop unless explicitly requested.
+3. Audit against `short-form-scriptwriter`'s **10 Checkpoints** and credibility/naturalness checks (`>= 26/30`).
 4. Output **ONLY** the clean spoken script, word count/estimated runtime, hook options (if relevant), and verification score, then **STOP**. Ask the user to approve or adjust lines before continuing to Step 2B and Step 3.
 
 ---
@@ -114,7 +135,7 @@ python "<SKILL_DIR>/scripts/doctor.py"
    - Contiguous `scenes` spanning `0` to `duration_frames - 1`
    - Every detected pause window mapped into `character.rest_mouth_frames` so the Investor closes his mouth cleanly during breaths/silences
    - `blink_frames`: natural `3–4f` holds every `~2.7–3.9s` using `"06_eyes_blink_optionA - Blink Gesture (Closed Eyelid Curves Inside Glasses Frames).png"`, never overlapping `B-ROLL-FULL` scenes
-   - Evidence `card.events` (`4–6f` reveals) + `sfx` cues + tightly timed `captions`
+   - Evidence `card.events` (`4–6f` reveals or syllable-weighted `word_frames` for `revealWordsSlow` slow word-by-word landing), optional `extra_sprites`, `sfx` cues, and tightly timed `captions` (using `caption_style: "clean_subtle"` when slow word-by-word cards carry primary visual focus)
 4. Validate before rendering:
    ```bash
    python "<SKILL_DIR>/scripts/validate_schema.py" "<OUT_DIR>/video_<NN>_episode_schema.json"
@@ -137,8 +158,9 @@ python "<SKILL_DIR>/scripts/doctor.py"
    node "<SKILL_DIR>/scripts/render_reel.mjs" "<OUT_DIR>/video_<NN>_episode_schema.json" "<OUT_DIR>/output/video_<NN>_<slug>.mp4"
    ```
    (`render_reel.mjs` automatically runs `doctor.py`, `validate_schema.py`, `prepare_render_data.py`, headless CDP capture, and FFmpeg muxing with `-15 LUFS` loudness normalization.)
-4. **Post-Render Audio & Stream Verification (Mandatory):**
+4. **Post-Render Contact Sheet & Audio Verification (Mandatory):**
    ```bash
+   ffmpeg -y -i "<OUT_DIR>/output/video_<NN>_<slug>.mp4" -vf "fps=12/<DURATION_SEC>,scale=360:640,tile=4x3" -frames:v 1 "<OUT_DIR>/qa/video_<NN>_contact_sheet.png"
    ffmpeg -y -i "<OUT_DIR>/output/video_<NN>_<slug>.mp4" -af loudnorm=print_format=json -f null -
    ```
-   Confirm `1080x1920`, `30 fps`, exact match to `.wav` duration, integrated loudness `-14.0` to `-16.0 LUFS`, and true peak `<= -1.0 dBTP`. Deliver the clickable `file:///` link to the final MP4.
+   Visually inspect the `4x3` contact sheet with `read_file`, confirm `1080x1920`, `30 fps`, exact match to `.wav` duration, integrated loudness `-14.0` to `-16.0 LUFS`, and true peak `<= -1.0 dBTP`. Deliver the clickable `file:///` link to the final MP4.

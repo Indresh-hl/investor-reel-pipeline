@@ -39,6 +39,11 @@ def main():
         assets_dst = home / ".agents" / "assets" / "investor"
         copy_tree(repo_root / "assets" / "investor", assets_dst)
         print(f"Installed Investor sprites -> {assets_dst}")
+        impulse_src = repo_root / "assets" / "impulse"
+        if impulse_src.is_dir():
+            impulse_dst = home / ".agents" / "assets" / "impulse"
+            copy_tree(impulse_src, impulse_dst)
+            print(f"Installed Impulse sprites -> {impulse_dst}")
 
 
 if __name__ == "__main__":

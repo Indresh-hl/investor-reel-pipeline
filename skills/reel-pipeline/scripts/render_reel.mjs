@@ -149,6 +149,17 @@ async function main() {
         return;
       }
     }
+    if (cleanUrl.startsWith("/extra_sprites/")) {
+      const fname = decodeURIComponent(cleanUrl.slice("/extra_sprites/".length));
+      const fpath = path.join(buildDir, "extra_sprites", path.basename(fname));
+      if (fs.existsSync(fpath)) {
+        const ext = path.extname(fpath).toLowerCase();
+        const mime = ext === ".jpg" || ext === ".jpeg" ? "image/jpeg" : "image/png";
+        res.writeHead(200, { "Content-Type": mime });
+        fs.createReadStream(fpath).pipe(res);
+        return;
+      }
+    }
     res.writeHead(404);
     res.end("Not Found");
   });
@@ -156,6 +167,9 @@ async function main() {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const httpPort = server.address().port;
   bundle.sprite_base_url = `http://127.0.0.1:${httpPort}/sprites/`;
+  if (bundle.extra_sprite_files && Object.keys(bundle.extra_sprite_files).length > 0) {
+    bundle.extra_sprite_base_url = `http://127.0.0.1:${httpPort}/extra_sprites/`;
+  }
   const bundleText = JSON.stringify(bundle);
 
   const totalFrames = bundle.schema.duration_frames;

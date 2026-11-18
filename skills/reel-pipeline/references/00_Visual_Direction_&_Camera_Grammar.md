@@ -13,8 +13,9 @@ In [Indresh_Finance_Reel_Animation_Test.mp4](file:///D:/Project/instagram%20shot
 3. **Dense Chart & Diagram Beats (`B-ROLL-CIRCLE`):** When an equity curve, multi-node mechanism, or 5-row recovery ladder needs maximum screen area (`80%+` of canvas), the Investor shrinks into a clean **Circular Avatar Badge** (bottom badge or left vertical step-rail).
 4. **High-Impact Cutaways (`B-ROLL-FULL`):** For `2–4 seconds` at peak tension (Frame-1 liquidation flashes, dragged stop-losses, or broker kill-switch toggles), the character steps off-screen and the entire `1080 × 1920` canvas becomes pure motion-graphic B-Roll.
 
-### Background Surface Rule
-* **Character On-Screen (`A-ROLL-CENTER`, `HYBRID-CORNER`, `B-ROLL-CIRCLE`):** Always render on signature **Warm Grid-Paper (`#F6F2E9` base, `#E6E0D3` grid)**. Visual mood shifts come from the **Evidence Card** palette.
+### Background Surface & 0–3s Visual Hook Rule
+* **First 2–3s Visual Hook (`f0–f90`):** Never open with static floating pills over blank grid space. Launch an immediate frame-0 chart, divergence curve, counter, or crash visual (`hook_divergence_card`, `full_equity_crash`, `pnl_counter_card`) paired with `HYBRID-CORNER` reaction or `B-ROLL-FULL`. Pick `dark_terminal` / `crimson_alert` vs. `warm_grid` dynamically based on the topic mood (high-contrast dark when loss/urgency calls for it; clean editorial grid when educational calm fits best), then cut cleanly into Scene 2 (`~3s`).
+* **Body Character On-Screen (`A-ROLL-CENTER`, `HYBRID-CORNER`, `B-ROLL-CIRCLE`):** Render on signature **Warm Grid-Paper (`#F6F2E9` base, `#E6E0D3` grid)**. Visual mood shifts come from the **Evidence Card** palette.
 * **Character Off-Screen (`B-ROLL-FULL`):** Adapt the full-screen background to whatever serves the motion graphic best (Dark Terminal `#0C0B12`, Deep Navy `#102035`, Crimson Alert `#1F0D10`, or Warm Grid-Paper for full-canvas diagrams).
 
 ---
@@ -59,7 +60,7 @@ flowchart LR
 * **Primary Top Headline:** Bold geometric sans (`72–84 px`, `80 px` line height, `1–3` short lines). Pair with **one high-contrast italic serif or semantic color word** for immediate scroll arrest (matching [Indresh_Finance_Reel_Animation_Test.mp4](file:///D:/Project/instagram%20shot/reference%20reel/Indresh_Finance_Reel_Animation_Test.mp4) and References A/B/D).
 * **Card Key Numbers:** Tabular / monospaced bold (`64–96 px`) so `$` values, `%` shifts, and `R`-multiples read effortlessly on mobile.
 * **Card Labels & Micro-Copy:** Crisp sans or monospace (`36–44 px`). Never shrink critical chart or table text below `36 px`—simplify the card instead.
-* **Timed Caption / Active Phrase Highlighting:** When captions appear below or inside a card, dim unread words and highlight the active spoken phrase in sync with the narration rather than bouncing word-by-word across the character's face.
+* **Live Word-by-Word Timed Captions (`3–5 words/chunk`):** Always segment captions into short `3–5` word phrases synchronized via word-level `start_frame`/`end_frame` timestamps (`words` array). Dim upcoming words (`42%` opacity), pop the currently spoken word live (`scale(1.08)` + contrast pill), and apply semantic highlight tokens (`#F2C66D` gold, `#F87171` red, `#4ADE80` green, `#24B6A5` teal) to key metrics and takeaways. Never display an entire 10–18 word sentence statically across 4–6 seconds.
 
 ### Surface & Evidence Card Palette
 * **Canvas (Modes 1–3):** Warm Grid-Paper `#F6F2E9` (`grid: #E6E0D3`, `headline ink: #111827`).
@@ -70,18 +71,24 @@ flowchart LR
 * **5 Card Surface Themes:**
   1. **Forest Authority (`#1B362A`):** Arithmetic proofs, break-even math, expectancy formulas (as seen in the reference animation test).
   2. **Dark Navy / Terminal (`#102035` / `#17181C`):** Broker settings, `DLL` toggles, prop dashboards, live execution logs.
-  3. **Crimson Trap (`#2A1215`, border `#EF4444`):** Blown accounts, revenge spirals, liquidation zones, tilted red stamps.
+  3. **Crimson Trap (`#1E0D10` → `#13080A`, border `rgba(220,38,38,0.55)`):** Blown accounts, revenge spirals, liquidation zones, tilted red stamps (toned matte burgundy to prevent bright-red bloom).
   4. **Crisp White / Slate (`#FFFFFF`, border `#E2E8F0`):** 2-column side-by-side comparisons, receipts, and step checklists.
   5. **Warm Kraft / Paper Sub-Card (`#EFECE4`, border `#D6D0C4`):** Nested node diagrams and subtle flowchart containers inside `B-ROLL-CIRCLE`.
+* **Dark & Crimson Full-Canvas Grids (`B-ROLL-FULL`):** Place `40px` `1px` grid lines **on top** of the subtle radial vignette at **`4.5%` opacity** (`rgba(226,232,240,0.045)` on `#0B0E17` dark terminal) and **`5.5%` opacity** (`rgba(254,215,215,0.055)` on `#14090B` crimson alert) so the grid drifts cleanly without distracting from card typography.
+* **Custom Framing & Bespoke Motion (`character.box` / `card.bounds`):** Never lock every reel into the exact same corner/rail pattern or repeat static `two_column_compare` cards. Vary Investor framing (`center_closeup`, `bottom_left`, `bottom_right`, left/right circular badges, and `35–45%` pure full-canvas motion graphics) and change visual state every `2–3.5s` using topic-specific animations.
 
 ---
 
 ## 4. Trading Evidence Card Component Library
 
-Never swap to an unrelated visual per sentence. Use **one persistent card per claim** and evolve its state every `2–4 seconds` using one of these 7 standardized components:
+Never swap to an unrelated visual per sentence. Use **one persistent card per claim** and evolve its state seamlessly using **Hero-Enlarge → Shrink/Dock voice choreography** and **blank-until-spoken progressive reveals** (future items stay hidden—never pre-spoiled at `20–30%` opacity—then enter with smooth `revealText` / focal scale and continuous sub-pixel chart interpolation) across these standardized components (see [03_Visual_QA_Playbook_&_Postmortem_Learnings.md](03_Visual_QA_Playbook_%26_Postmortem_Learnings.md) for mistakes to avoid):
 
 | Component ID | Visual Structure | Progressive Disclosure Sequence | Best Trading Topics |
 | :--- | :--- | :--- | :--- |
+| **`audit_statement_hook`** | Matte editorial ivory brokerage statement (`#FFFFFF/#FAF8F5`, `#C59B48` gold, `#15803D` sage, `#B91C1C` outlier) | Instant `f0` rows roll true math (`+$300`, `-$100`, `+$300`, `-$200`) -> `-$500 OUTLIER` drops net to `-$200` (`STILL BROKE`) | Credible editorial paradox hooks (zero AI neon slop) |
+| **`hook_divergence_card`** | Instant frame-0 win-streak & red equity crash curve + trade chips | Win % climbs green -> red wipeout drop + `STILL BROKE` stamp | Dark-terminal paradox hooks when urgency requires |
+| **`pareto_damage_card`** | Sample-size & Win-Rate Hero -> 10-trade distribution bars + `20% / 80%` meter | `42.8M+ TRADES` -> enlarge `50–64% WIN RATE` -> dock to header + `8` small `-$100` bars -> `2` blowups + `80%` bar | Pareto 80/20 risk asymmetry |
+| **`session_volume_card`** | Liquidity Volume-Drop Monitor -> dual-panel candlesticks + volume bars | `100% -> 22%` volume drop gauge -> dock & draw `LONDON/NY OPEN` green trend vs. `LATE NY/ASIAN` chop trap | Session liquidity / dead-zone chop |
 | **`pnl_counter_card`** | Large account balance readout + stopwatch/trade counter + status badge | Starting balance -> `-1R` drop -> multiplier change -> `LIQUIDATED` / `LOCKED` stamp | Videos #1, #6, #14, #19 |
 | **`two_column_compare`** | Split Left vs. Right card with contrasting header pills (`TRAP` vs. `RULE`) | Reveal Left column -> reveal Right column -> highlight key difference number | Videos #3, #7, #10, #11, #17, #18, #20 |
 | **`calculation_card`** | Top inputs (`Start` -> `Drop`) + divider line + large formula & bold percentage result | Input 1 -> arrow + Input 2 -> equation row -> overshoot `%` result | Videos #14, #15, #16, #17 |

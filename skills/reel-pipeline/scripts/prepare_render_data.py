@@ -4,6 +4,7 @@
 import json
 import math
 import pathlib
+import shutil
 import struct
 import subprocess
 import sys
@@ -232,11 +233,31 @@ def main():
         "11_pose_wave": "11_pose_wave - Waving Gesture (Upright Open Palm Raised Beside Head).png",
     }
 
+    extra_sprite_files = {}
+    extra_dir = build_dir / "extra_sprites"
+    raw_extras = schema.get("extra_sprites") or {}
+    if raw_extras:
+        extra_dir.mkdir(parents=True, exist_ok=True)
+        repo_assets_parent = pathlib.Path(__file__).resolve().parents[3]
+        for key, rel_path in raw_extras.items():
+            cand = (schema_path.parent / rel_path).resolve()
+            if not cand.is_file():
+                cand = (sprite_dir.parent.parent / rel_path).resolve()
+            if not cand.is_file():
+                cand = (repo_assets_parent / rel_path).resolve()
+            if not cand.is_file():
+                raise FileNotFoundError(f"Missing extra sprite '{key}': {rel_path}")
+            dest_name = f"{key}{cand.suffix.lower()}"
+            shutil.copy2(cand, extra_dir / dest_name)
+            extra_sprite_files[key] = dest_name
+
     bundle = {
         "schema": schema,
         "visemes": visemes,
         "sprite_base_url": sprite_dir.as_uri() + "/",
         "sprite_files": sprite_files,
+        "extra_sprite_base_url": (extra_dir.as_uri() + "/") if extra_sprite_files else "",
+        "extra_sprite_files": extra_sprite_files,
         "audio_master": str(mix_wav),
     }
     bundle_path = build_dir / "render_bundle.json"

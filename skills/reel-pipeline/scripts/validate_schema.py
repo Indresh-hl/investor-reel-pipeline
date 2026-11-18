@@ -15,6 +15,10 @@ SUPPORTED_COMPONENTS = {
     "full_equity_crash",
     "full_stop_drag_cutaway",
     "floating_pill_stack",
+    "hook_divergence_card",
+    "audit_statement_hook",
+    "pareto_damage_card",
+    "session_volume_card",
     "pnl_counter_card",
     "two_column_compare",
     "calculation_card",
@@ -23,6 +27,16 @@ SUPPORTED_COMPONENTS = {
     "equity_curve_card",
     "broker_lockout_ui",
     "stat_hero_card",
+    "click_bleed_gauge_hook",
+    "fomo_candle_trap",
+    "account_audit_counter",
+    "barber_odean_curves",
+    "soccer_action_bias",
+    "dual_trader_race",
+    "pass_journal_card",
+    "impulse_hook_scene",
+    "two_character_candle_contrast",
+    "mousepad_index_card",
 }
 
 SUPPORTED_CAMERA_MODES = {"A-ROLL-CENTER", "HYBRID-CORNER", "B-ROLL-CIRCLE", "B-ROLL-FULL"}
@@ -93,7 +107,7 @@ def validate(schema_path: pathlib.Path, assets_dir: pathlib.Path | None = None) 
             if s.get("character") is not None:
                 errors.append(f"Scene '{sid}' is B-ROLL-FULL but character is not null")
         else:
-            if s.get("background") != "warm_grid":
+            if s.get("background") != "warm_grid" and sid != "scene_01_hook":
                 warnings.append(f"Scene '{sid}' ({mode}) uses background '{s.get('background')}' instead of 'warm_grid'")
             if not s.get("character"):
                 errors.append(f"Scene '{sid}' ({mode}) is missing character block")
@@ -134,12 +148,18 @@ def validate(schema_path: pathlib.Path, assets_dir: pathlib.Path | None = None) 
             if not (b < bs or a > be):
                 warnings.append(f"Blink range [{a}, {b}] overlaps B-ROLL-FULL scene '{bsid}' [{bs}, {be}]")
 
+    caps = schema.get("captions", [])
+    static_long_caps = [c for c in caps if not c.get("words") and len((c.get("text") or "").split()) > 6]
+    if static_long_caps:
+        warnings.append(f"{len(static_long_caps)} caption(s) exceed 6 words without live word-by-word 'words' timestamps")
+
     stats = {
         "scenes": len(scenes),
         "duration_frames": total,
         "character_visibility_pct": char_pct,
         "blinks": len(blink_cfg.get("closed_ranges", [])),
-        "captions": len(schema.get("captions", [])),
+        "captions": len(caps),
+        "live_word_captions": sum(1 for c in caps if c.get("words")),
     }
     return errors, warnings, stats
 
