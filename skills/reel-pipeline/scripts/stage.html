@@ -2363,6 +2363,327 @@ function renderCard(scene, f) {
     return;
   }
 
+  if (card.component === "pov_chop_pressure") {
+    const d = card.data || {};
+    const secs = Math.min(59, Math.floor(localF * 0.42) + 12);
+    const timerStr = `00:${String(secs).padStart(2, "0")}`;
+    const pulseAlpha = (0.20 + 0.14 * Math.abs(Math.sin(f * 0.22))).toFixed(3);
+    const shakeX = (Math.sin(f * 0.95) * 1.4).toFixed(1);
+    const shakeY = (Math.cos(f * 1.15) * 1.1).toFixed(1);
+
+    // Giant flickering 1m chop candles (active right candle whips anxiously)
+    const baseC = [
+      { x: 48,  o: 250, c: 195, h: 165, l: 275, up: true },
+      { x: 138, o: 195, c: 265, h: 175, l: 295, up: false },
+      { x: 228, o: 265, c: 205, h: 180, l: 290, up: true },
+      { x: 318, o: 205, c: 278, h: 185, l: 305, up: false },
+      { x: 408, o: 278, c: 215, h: 190, l: 300, up: true },
+      { x: 498, o: 215, c: 268, h: 188, l: 296, up: false },
+    ];
+    const whip = Math.sin(f * 0.48) * 34 + Math.cos(f * 0.87) * 16;
+    const liveOpen = 262;
+    const liveClose = clamp(224 - whip, 168, 292);
+    const liveUp = liveClose < liveOpen;
+    const liveHigh = Math.min(liveOpen, liveClose) - 24;
+    const liveLow = Math.max(liveOpen, liveClose) + 22;
+
+    const candlesSvg = baseC.map(cd => `
+      <line x1="${cd.x + 22}" y1="${cd.h}" x2="${cd.x + 22}" y2="${cd.l}" stroke="#94A3B8" stroke-width="5" stroke-linecap="round"/>
+      <rect x="${cd.x}" y="${Math.min(cd.o, cd.c)}" width="44" height="${Math.max(18, Math.abs(cd.c - cd.o))}" rx="6" fill="${cd.up ? "#22C55E" : "#EF4444"}" opacity="0.88"/>
+    `).join("") + `
+      <line x1="20" y1="${liveClose.toFixed(1)}" x2="820" y2="${liveClose.toFixed(1)}" stroke="${liveUp ? "#4ADE80" : "#F87171"}" stroke-width="3" stroke-dasharray="10 8"/>
+      <line x1="620" y1="${liveHigh.toFixed(1)}" x2="620" y2="${liveLow.toFixed(1)}" stroke="#F8FAFC" stroke-width="6" stroke-linecap="round"/>
+      <rect x="596" y="${Math.min(liveOpen, liveClose).toFixed(1)}" width="48" height="${Math.max(16, Math.abs(liveClose - liveOpen)).toFixed(1)}" rx="7" fill="${liveUp ? "#4ADE80" : "#F87171"}" stroke="#FFFFFF" stroke-width="2.5"/>
+    `;
+
+    const ping1 = localF >= 18;
+    const ping2 = localF >= 48;
+    const cursorX = (685 + Math.sin(f * 0.36) * 26).toFixed(1);
+    const cursorY = (535 + Math.cos(f * 0.42) * 14).toFixed(1);
+    const ringR = (28 + (f % 18) * 1.8).toFixed(1);
+    const ringOp = (1 - (f % 18) / 18).toFixed(2);
+
+    layer.innerHTML = `
+      <div style="width:100%; height:100%; border-radius:30px; background:#0F172A; border:3px solid rgba(239,68,68,${pulseAlpha}); box-shadow:0 0 60px rgba(239,68,68,${pulseAlpha}), inset 0 0 80px rgba(239,68,68,0.12); padding:30px; display:flex; flex-direction:column; justify-content:space-between; transform:translate(${shakeX}px, ${shakeY}px); position:relative; overflow:hidden;">
+        <!-- Terminal Top Bar -->
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid rgba(148,163,184,0.2); padding-bottom:18px;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <span style="width:14px; height:14px; border-radius:50%; background:#EF4444; box-shadow:0 0 12px #EF4444;"></span>
+            <span style="font-family:Consolas,monospace; font-size:26px; font-weight:800; color:#F8FAFC; letter-spacing:1px;">1m LIVE CHOP · 0 SETUPS</span>
+          </div>
+          <span style="font-family:Consolas,monospace; font-size:32px; font-weight:900; color:#FCA5A5; background:rgba(239,68,68,0.18); padding:6px 16px; border-radius:10px;">${timerStr}</span>
+        </div>
+
+        <!-- Giant Flickering Candles + Intrusive Thought Pings -->
+        <div style="position:relative; flex:1; display:flex; align-items:center;">
+          <svg viewBox="0 0 840 440" style="width:100%; height:520px; overflow:visible;">
+            <rect x="20" y="155" width="760" height="165" rx="14" fill="rgba(239,68,68,0.06)" stroke="rgba(248,113,113,0.28)" stroke-width="2" stroke-dasharray="10 8"/>
+            <text x="36" y="142" font-family="Consolas, monospace" font-size="22" font-weight="800" fill="#94A3B8">NO CLEAN LEVEL · NOISE</text>
+            ${candlesSvg}
+          </svg>
+          ${ping1 ? `<div style="position:absolute; left:36px; top:32px; padding:12px 22px; border-radius:14px; background:rgba(239,68,68,0.22); border:2px solid #F87171; font-family:Consolas,monospace; font-size:26px; font-weight:900; color:#FECACA; opacity:${easeOutCubic(clamp((localF-18)/10,0,1))};">PRICE IS MOVING!</div>` : ""}
+          ${ping2 ? `<div style="position:absolute; right:26px; top:76px; padding:12px 22px; border-radius:14px; background:rgba(245,158,11,0.20); border:2px solid #FBBF24; font-family:Consolas,monospace; font-size:26px; font-weight:900; color:#FEF08A; opacity:${easeOutCubic(clamp((localF-48)/10,0,1))};">MISSING OUT?</div>` : ""}
+        </div>
+
+        <!-- Bottom Itchy Order Bar + Twitching Cursor -->
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:20px; background:rgba(2,6,23,0.75); border:2px solid rgba(148,163,184,0.2); border-radius:20px; padding:22px 28px;">
+          <div>
+            <div style="font-family:Consolas,monospace; font-size:22px; color:#94A3B8;">STILLNESS PRESSURE</div>
+            <div style="font-size:34px; font-weight:800; color:#F8FAFC; margin-top:4px;">${revealWordsSlow(d.sub_cue || "Hands itching to click", f, scene.start_frame + 26, 48)}</div>
+          </div>
+          <div style="padding:18px 34px; border-radius:16px; background:#DC2626; color:#FFFFFF; font-family:Consolas,monospace; font-size:34px; font-weight:900; box-shadow:0 0 28px rgba(220,38,38,0.55); white-space:nowrap;">BUY MARKET</div>
+        </div>
+
+        <!-- Twitching Cursor Overlay -->
+        <svg viewBox="0 0 920 960" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;">
+          <circle cx="${cursorX}" cy="${cursorY}" r="${ringR}" fill="none" stroke="#F87171" stroke-width="3" opacity="${ringOp}"/>
+          <g transform="translate(${cursorX}, ${cursorY}) scale(1.75)">
+            <polygon points="0,0 0,24 7,18 13,28 17,26 11,16 19,16" fill="#FFFFFF" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
+          </g>
+        </svg>
+      </div>`;
+    return;
+  }
+
+  if (card.component === "pov_idle_clicks") {
+    const d = card.data || {};
+    const c1 = eventProgress(events, "click_1", f, 12);
+    const c2 = eventProgress(events, "click_2", f, 12);
+    const osc = Math.sin(f * 0.35) * 10;
+
+    layer.innerHTML = `
+      <div style="width:100%; height:100%; border-radius:26px; background:#0F172A; border:2.5px solid #334155; padding:26px 30px; box-shadow:0 20px 44px rgba(15,23,42,0.18); display:flex; flex-direction:column; justify-content:space-between; opacity:${enterT};">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-family:Consolas,monospace; font-size:23px; font-weight:800; color:#94A3B8;">OPEN CHART · BOREDOM URGE</span>
+          <span style="padding:5px 14px; border-radius:999px; background:rgba(245,158,11,0.18); border:1.5px solid #F59E0B; font-family:Consolas,monospace; font-size:20px; font-weight:800; color:#FDE68A;">WEAK CANDLE</span>
+        </div>
+
+        <svg viewBox="0 0 760 200" style="width:100%; height:210px; overflow:visible;">
+          <rect x="20" y="55" width="720" height="90" rx="12" fill="rgba(148,163,184,0.08)" stroke="rgba(148,163,184,0.22)" stroke-dasharray="8 6"/>
+          <rect x="90" y="88" width="28" height="34" rx="4" fill="#EF4444"/><line x1="104" y1="70" x2="104" y2="136" stroke="#94A3B8" stroke-width="3"/>
+          <rect x="190" y="92" width="28" height="28" rx="4" fill="#22C55E"/><line x1="204" y1="74" x2="204" y2="134" stroke="#94A3B8" stroke-width="3"/>
+          <rect x="290" y="84" width="28" height="36" rx="4" fill="#EF4444"/><line x1="304" y1="68" x2="304" y2="138" stroke="#94A3B8" stroke-width="3"/>
+          <rect x="390" y="${(86 - osc * 0.5).toFixed(1)}" width="28" height="${(30 + Math.abs(osc)).toFixed(1)}" rx="4" fill="#F59E0B" stroke="#FFFFFF" stroke-width="2"/>
+          <line x1="404" y1="66" x2="404" y2="138" stroke="#FDE68A" stroke-width="3"/>
+          ${c2.active ? `<circle cx="404" cy="100" r="${(24 + 26 * c2.t).toFixed(1)}" fill="none" stroke="#EF4444" stroke-width="4" opacity="${(1 - 0.5 * c2.t).toFixed(2)}"/>` : ""}
+        </svg>
+
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          ${c1.active ? `<div style="padding:14px 20px; border-radius:14px; background:rgba(255,255,255,0.07); border:1.5px solid #475569; font-size:29px; font-weight:700; color:#F8FAFC; opacity:${easeOutCubic(c1.t).toFixed(3)};">${revealWordsSlow(d.toast_1 || "Wanting progress on screen", f, c1.frame, 26, { wordFrames: c1.ev?.word_frames })}</div>` : `<div style="height:64px;"></div>`}
+          ${c2.active ? `<div style="padding:14px 20px; border-radius:14px; background:rgba(239,68,68,0.18); border:2px solid #EF4444; font-size:29px; font-weight:800; color:#FECACA; opacity:${easeOutCubic(c2.t).toFixed(3)};">${revealWordsSlow(d.toast_2 || "ORDER FILLED · JUST TO STAY BUSY", f, c2.frame, 34, { wordFrames: c2.ev?.word_frames })}</div>` : `<div style="height:64px;"></div>`}
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (card.component === "month_equity_climb") {
+    const d = card.data || {};
+    const climbEv = eventProgress(events, "climb", f, 85);
+    const p = climbEv.active ? easeOutCubic(climbEv.t) : easeOutCubic(clamp(localF / 50, 0, 1));
+    const pnl = Math.round(1200 * p);
+    const trades = Math.max(1, Math.round(20 * p));
+
+    // Smooth continuous interpolated polyline
+    const pts = [
+      [40, 390], [115, 360], [190, 372], [265, 315], [340, 326], [415, 260],
+      [490, 270], [565, 205], [640, 175], [715, 130], [790, 88]
+    ];
+    const scaled = p * (pts.length - 1);
+    const idx = Math.min(pts.length - 2, Math.floor(scaled));
+    const frac = scaled - idx;
+    const tipX = pts[idx][0] + (pts[idx + 1][0] - pts[idx][0]) * frac;
+    const tipY = pts[idx][1] + (pts[idx + 1][1] - pts[idx][1]) * frac;
+    const polyPts = pts.slice(0, idx + 1).map(pt => pt.join(",")).concat(`${tipX.toFixed(1)},${tipY.toFixed(1)}`).join(" ");
+
+    layer.innerHTML = `
+      <div style="width:100%; height:100%; border-radius:28px; background:#FFFDF9; border:2.5px solid #CBD5E1; padding:34px 36px; box-shadow:0 18px 40px rgba(15,23,42,0.09); display:flex; flex-direction:column; justify-content:space-between; opacity:${enterT};">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+          <div>
+            <div style="font-family:Consolas,monospace; font-size:24px; font-weight:800; color:#475569; letter-spacing:1px;">HYPOTHETICAL MONTH · TRADER A &amp; TRADER B</div>
+            <div style="font-family:Consolas,monospace; font-size:84px; font-weight:900; color:#15803D; margin-top:8px;">+$${pnl.toLocaleString("en-US")}</div>
+          </div>
+          <div style="padding:10px 20px; border-radius:999px; background:#DCFCE7; border:2px solid #86EFAC; font-family:Consolas,monospace; font-size:24px; font-weight:900; color:#15803D;">${trades} CLEAN TRADES</div>
+        </div>
+
+        <svg viewBox="0 0 840 430" style="width:100%; height:480px; overflow:visible;">
+          <line x1="40" y1="390" x2="810" y2="390" stroke="#CBD5E1" stroke-width="2.5"/>
+          <line x1="40" y1="88" x2="810" y2="88" stroke="#86EFAC" stroke-width="2" stroke-dasharray="8 8"/>
+          <polyline fill="none" stroke="#16A34A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" points="${polyPts}"/>
+          <circle cx="${tipX.toFixed(1)}" cy="${tipY.toFixed(1)}" r="15" fill="#15803D" stroke="#FFFFFF" stroke-width="4"/>
+        </svg>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; border-top:2px solid #E2E8F0; padding-top:18px;">
+          <span style="font-size:30px; font-weight:800; color:#0F172A;">${revealWordsSlow("Identical strategy · Identical start", f, scene.start_frame + 16, 40)}</span>
+          <span style="font-family:Consolas,monospace; font-size:24px; font-weight:800; color:#15803D;">BOTH GREEN</span>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (card.component === "chop_panic_spiral") {
+    const d = card.data || {};
+    const bleedEv = eventProgress(events, "bleed", f, 155);
+    const p = bleedEv.active ? easeOutCubic(bleedEv.t) : 0;
+    const pnl = Math.round(1200 - 1850 * p);
+    const clicks = Math.round(80 * p);
+    const bled = Math.round(1850 * p);
+    const fmt = (n) => (n < 0 ? `-$${Math.abs(n).toLocaleString("en-US")}` : `+$${n.toLocaleString("en-US")}`);
+
+    const jitterX = bleedEv.active ? (Math.sin(f * 1.3) * 2.1).toFixed(1) : "0";
+    const jitterY = bleedEv.active ? (Math.cos(f * 1.6) * 1.5).toFixed(1) : "0";
+
+    // Jagged crash curve from +$1,200 (y=70) through $0 (y=265) down to -$650 (y=385)
+    const crashPts = [
+      [40, 72], [110, 95], [160, 82], [220, 145], [270, 130], [340, 205],
+      [400, 190], [470, 275], [530, 255], [610, 325], [685, 310], [790, 385]
+    ];
+    const scaled = p * (crashPts.length - 1);
+    const idx = Math.min(crashPts.length - 2, Math.floor(scaled));
+    const frac = scaled - idx;
+    const tipX = crashPts[idx][0] + (crashPts[idx + 1][0] - crashPts[idx][0]) * frac;
+    const tipY = crashPts[idx][1] + (crashPts[idx + 1][1] - crashPts[idx][1]) * frac;
+    const polyPts = crashPts.slice(0, idx + 1).map(pt => pt.join(",")).concat(`${tipX.toFixed(1)},${tipY.toFixed(1)}`).join(" ");
+
+    const popups = [
+      { at: 0.12, left: "48px",  top: "235px", txt: "CLICK #14 · CHOP STOP -$30" },
+      { at: 0.34, left: "340px", top: "295px", txt: "CLICK #36 · FEES + SLIPPAGE" },
+      { at: 0.58, left: "92px",  top: "375px", txt: "CLICK #59 · RE-ENTRY STOPPED" },
+      { at: 0.80, left: "310px", top: "450px", txt: "CLICK #80 · -$1,850 BLED" },
+    ];
+    const popHtml = popups.filter(pp => p >= pp.at).map(pp => {
+      const op = clamp((p - pp.at) / 0.10, 0, 1).toFixed(2);
+      return `<div style="position:absolute; left:${pp.left}; top:${pp.top}; padding:10px 18px; border-radius:12px; background:rgba(42,18,21,0.94); border:2px solid #EF4444; font-family:Consolas,monospace; font-size:23px; font-weight:900; color:#FECACA; box-shadow:0 8px 24px rgba(0,0,0,0.45); opacity:${op};">${pp.txt}</div>`;
+    }).join("");
+
+    layer.innerHTML = `
+      <div style="width:100%; height:100%; border-radius:28px; background:linear-gradient(160deg,#1F0D10 0%,#120709 100%); border:3px solid rgba(239,68,68,0.65); padding:30px 34px; box-shadow:0 0 55px rgba(220,38,38,0.28); display:flex; flex-direction:column; justify-content:space-between; transform:translate(${jitterX}px, ${jitterY}px); position:relative; overflow:hidden;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+          <div>
+            <div style="font-family:Consolas,monospace; font-size:24px; font-weight:900; color:#FCA5A5; letter-spacing:1.2px;">TRADER A · SLOW CHOP SPIRAL</div>
+            <div style="font-family:Consolas,monospace; font-size:86px; font-weight:900; color:${pnl < 0 ? "#F87171" : "#FDE68A"}; margin-top:4px;">${fmt(pnl)}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="padding:8px 18px; border-radius:999px; background:rgba(239,68,68,0.24); border:2px solid #EF4444; font-family:Consolas,monospace; font-size:25px; font-weight:900; color:#FECACA;">+${clicks} CHOP CLICKS</div>
+            <div style="font-family:Consolas,monospace; font-size:24px; font-weight:800; color:#FCA5A5; margin-top:10px;">-$${bled.toLocaleString("en-US")} stops &amp; fees</div>
+          </div>
+        </div>
+
+        <div style="position:relative; flex:1; display:flex; align-items:center;">
+          <svg viewBox="0 0 840 430" style="width:100%; height:440px; overflow:visible;">
+            <line x1="30" y1="265" x2="810" y2="265" stroke="rgba(255,255,255,0.25)" stroke-width="2" stroke-dasharray="8 8"/>
+            <text x="740" y="254" font-family="Consolas, monospace" font-size="20" font-weight="800" fill="#94A3B8">$0 LINE</text>
+            <polyline fill="none" stroke="#EF4444" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" points="${polyPts}"/>
+            <circle cx="${tipX.toFixed(1)}" cy="${tipY.toFixed(1)}" r="14" fill="#EF4444" stroke="#FFFFFF" stroke-width="3.5"/>
+          </svg>
+        </div>
+        ${popHtml}
+
+        <!-- Bleed Pressure Meter -->
+        <div style="background:rgba(0,0,0,0.45); border-radius:16px; padding:18px 22px; border:1.5px solid rgba(239,68,68,0.4);">
+          <div style="display:flex; justify-content:space-between; font-family:Consolas,monospace; font-size:22px; font-weight:800; color:#FECACA; margin-bottom:10px;">
+            <span>OVERTRADING BLEED</span>
+            <span>-$${bled.toLocaleString("en-US")}</span>
+          </div>
+          <div style="height:18px; border-radius:999px; background:rgba(255,255,255,0.08); overflow:hidden;">
+            <div style="height:100%; width:${(p * 100).toFixed(1)}%; background:linear-gradient(90deg,#F59E0B,#EF4444); border-radius:999px;"></div>
+          </div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (card.component === "laptop_close_calm") {
+    const d = card.data || {};
+    const calmUrl = IMAGES_DATA_URL[d.sprite_key || "investor_calm_away"] || "";
+    // Laptop lid literally closes over first 22 frames (0..22), then peaceful Investor & flat +$1,200 line emerge!
+    const closeP = easeOutCubic(clamp(localF / 22, 0, 1));
+    const lidScaleY = Math.max(0.03, 1 - closeP * 0.97);
+    const lidOpacity = clamp(1 - (closeP - 0.72) / 0.28, 0, 1);
+    const lidLabelOpacity = clamp(1 - closeP * 4.0, 0, 1);
+    const calmReveal = easeOutCubic(clamp((localF - 14) / 24, 0, 1));
+
+    layer.innerHTML = `
+      <div style="position:relative; width:100%; height:100%; display:flex; flex-direction:column; justify-content:space-between; align-items:center; padding:10px 0;">
+        <!-- Top Calm Status Strip (Airy, No Dark Box) -->
+        <div style="width:100%; display:flex; justify-content:space-between; align-items:center; padding:22px 32px; border-radius:24px; background:#F0FDF4; border:2.5px solid #86EFAC; opacity:${calmReveal.toFixed(3)}; transform:translateY(${((1-calmReveal)*18).toFixed(1)}px); box-shadow:0 12px 30px rgba(21,128,61,0.08);">
+          <div>
+            <div style="font-family:Consolas,monospace; font-size:23px; font-weight:800; color:#166534;">TRADER B · CLOSED THE CHART</div>
+            <div style="font-family:Consolas,monospace; font-size:74px; font-weight:900; color:#15803D; margin-top:4px;">+$1,200</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="padding:8px 18px; border-radius:999px; background:#DCFCE7; border:2px solid #15803D; font-family:Consolas,monospace; font-size:22px; font-weight:900; color:#14532D;">0 CHOP CLICKS</div>
+            <div style="font-size:24px; font-weight:700; color:#166534; margin-top:8px;">All profit kept</div>
+          </div>
+        </div>
+
+        <!-- Center Calm Illustration (Investor with Coffee + Closed Laptop) -->
+        <div style="position:relative; width:100%; flex:1; display:flex; align-items:center; justify-content:center;">
+          ${calmUrl ? `<img src="${calmUrl}" alt="Calm Investor away from desk" style="width:860px; height:auto; opacity:${calmReveal.toFixed(3)}; transform:translateY(${((1-calmReveal)*22).toFixed(1)}px);" />` : ""}
+
+          <!-- Animated Closing Dark Laptop Lid (f0..f22 transition from noisy chop to shut) -->
+          ${lidOpacity > 0.02 ? `
+            <div style="position:absolute; inset:40px 50px; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; opacity:${lidOpacity.toFixed(3)}; pointer-events:none;">
+              <div style="width:100%; height:440px; border-radius:20px 20px 6px 6px; background:#0F172A; border:6px solid #334155; transform:scaleY(${lidScaleY.toFixed(3)}); transform-origin:bottom center; display:flex; align-items:center; justify-content:center;">
+                ${lidLabelOpacity > 0.02 ? `<span style="font-family:Consolas,monospace; font-size:34px; font-weight:900; color:#F87171; opacity:${lidLabelOpacity.toFixed(3)};">CLOSING CHOP...</span>` : ""}
+              </div>
+              <div style="width:106%; height:22px; border-radius:4px 4px 16px 16px; background:#475569;"></div>
+            </div>
+          ` : ""}
+        </div>
+
+        <!-- Calm Flat Green Equity Line (Serene Silence) -->
+        <div style="width:100%; padding:0 18px; opacity:${calmReveal.toFixed(3)};">
+          <svg viewBox="0 0 900 74" style="width:100%; height:74px; overflow:visible;">
+            <line x1="20" y1="38" x2="${(20 + 860 * calmReveal).toFixed(1)}" y2="38" stroke="#16A34A" stroke-width="8" stroke-linecap="round"/>
+            <circle cx="${(20 + 860 * calmReveal).toFixed(1)}" cy="38" r="11" fill="#15803D"/>
+            <text x="20" y="18" font-family="Consolas, monospace" font-size="22" font-weight="800" fill="#15803D">80 CHOP CANDLES SKIPPED · ZERO STRESS</text>
+          </svg>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (card.component === "editorial_clean_bars") {
+    const d = card.data || {};
+    const r1 = eventProgress(events, "row_1", f, 16);
+    const r2 = eventProgress(events, "row_2", f, 26);
+    const r3 = eventProgress(events, "row_3", f, 20);
+    const barP = r2.active ? easeOutCubic(r2.t) : 0;
+
+    layer.innerHTML = `
+      <div style="width:100%; height:100%; display:flex; flex-direction:column; justify-content:flex-start; gap:30px; padding:12px 10px; opacity:${enterT};">
+        ${r1.active ? `
+          <div style="font-size:40px; font-weight:800; color:#0F172A; line-height:50px; border-left:6px solid #0D9488; padding-left:22px; opacity:${easeOutCubic(r1.t).toFixed(3)};">
+            ${revealWordsSlow(d.line_1 || "Walk away when nothing is there.", f, r1.frame, r1.ev?.dur_frames || 40, { wordFrames: r1.ev?.word_frames, highlights: { walk: "#0D9488", away: "#0D9488" } })}
+          </div>
+        ` : `<div style="height:100px;"></div>`}
+
+        <!-- Borderless Horizontal Editorial Bars directly on Warm Grid -->
+        ${r2.active ? `
+          <div style="opacity:${easeOutCubic(r2.t).toFixed(3)};">
+            <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px;">
+              <span style="font-size:36px; font-weight:900; color:#14532D;">${revealWordsSlow("Clean setups", f, r2.frame, 20, { wordFrames: r2.ev?.word_frames })}</span>
+              <span style="font-family:Consolas,monospace; font-size:36px; font-weight:900; color:#15803D;">PAID</span>
+            </div>
+            <div style="height:36px; border-radius:12px; background:rgba(21,128,61,0.12); overflow:hidden;">
+              <div style="height:100%; width:${(barP * 100).toFixed(1)}%; background:linear-gradient(90deg,#15803D,#22C55E); border-radius:12px;"></div>
+            </div>
+          </div>
+        ` : ""}
+
+        ${r3.active ? `
+          <div style="opacity:${easeOutCubic(r3.t).toFixed(3)};">
+            <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px;">
+              <span style="font-size:36px; font-weight:800; color:#64748B;">${revealWordsSlow("Screen time", f, r3.frame, 20, { wordFrames: r3.ev?.word_frames })}</span>
+              <span style="font-family:Consolas,monospace; font-size:36px; font-weight:900; color:#DC2626;">$0</span>
+            </div>
+            <div style="height:36px; border-radius:12px; border:3px dashed #94A3B8; background:transparent;"></div>
+          </div>
+        ` : ""}
+      </div>`;
+    return;
+  }
+
   layer.innerHTML = "";
 }
 

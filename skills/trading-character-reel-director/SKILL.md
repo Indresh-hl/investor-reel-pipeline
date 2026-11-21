@@ -37,7 +37,12 @@ This skill **layers directly on top of `short-form-scriptwriter`**. Keep `short-
 
 4. **Inherited Retention Laws & Trading Overrides (`short-form-scriptwriter` + Digest):**
    - Preserve core retention craft from `short-form-scriptwriter` (`<= 10w` scenario/mechanism hook, `BUT / THEREFORE` causal flow, Grade 4–6 readability, single non-bait CTA) while applying the **grounded trading overrides** in `../reel-pipeline/references/02_Niche_&_Style_Research_Digest.md` (Section 3) so scripts never feel staged, rushed, or lecture-heavy.
-   - Support **secondary flat-ink character sprites** via `schema.extra_sprites` (e.g., `impulse_lunge.png`, `impulse_point.png` on pure `#FFFFFF` matched to `00_base` line weight and auto-keyed by `stage.html`) for emotion/contrast hooks (`impulse_hook_scene`, `two_character_candle_contrast`).
+   - Support **secondary flat-ink character sprites** via `schema.extra_sprites` (e.g., `impulse_lunge.png`, `impulse_point.png`, `impulse_bored.png`, `investor_calm_away.png` on pure `#FFFFFF` matched to `00_base` line weight and auto-keyed by `stage.html`) for emotion/contrast hooks and narrative cutaways (`impulse_hook_scene`, `two_character_candle_contrast`, `laptop_close_calm`).
+
+5. **Anti-Repetition Visual Variety & Emotional Contrast Rule:**
+   - **Never repeat the same scene-by-scene layout across consecutive reels.** If the previous reel used a character-at-desk hook + stacked pills + split portrait boxes + 3-row white card, the next reel MUST change visual grammar (e.g., **POV Chart-to-Window Cutaway**: `pov_chop_pressure` dark terminal -> `pov_idle_clicks` -> `month_equity_climb` -> `chop_panic_spiral` `crimson_alert` -> `laptop_close_calm` closing lid + coffee relief -> borderless `editorial_clean_bars`).
+   - **Make the viewer *feel* the emotional shift visually:** deploy claustrophobic dark/crimson surfaces (`dark_terminal`, `crimson_alert`), stacking popups, and subtle micro-shake during panic/chop beats, then cut physically (e.g. closing the laptop lid) into open, airy Warm Grid paper with minimal text and zero dark boxes for calm/discipline beats.
+   - Always render key-frame **visual previews** (`--preview`) and get user approval before executing a full MP4 export whenever introducing a new visual layout.
 
 ---
 

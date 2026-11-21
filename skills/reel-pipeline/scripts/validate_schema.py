@@ -39,6 +39,12 @@ SUPPORTED_COMPONENTS = {
     "mousepad_index_card",
     "two_trader_month_contrast",
     "setup_vs_screentime_card",
+    "pov_chop_pressure",
+    "pov_idle_clicks",
+    "month_equity_climb",
+    "chop_panic_spiral",
+    "laptop_close_calm",
+    "editorial_clean_bars",
 }
 
 SUPPORTED_CAMERA_MODES = {"A-ROLL-CENTER", "HYBRID-CORNER", "B-ROLL-CIRCLE", "B-ROLL-FULL"}
