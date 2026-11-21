@@ -2190,6 +2190,179 @@ function renderCard(scene, f) {
     return;
   }
 
+  if (card.component === "two_trader_month_contrast") {
+    const d = card.data || {};
+    const upEv = eventProgress(events, "both_up", f, 44);
+    const chopEv = eventProgress(events, "chop_hits", f, 28);
+    const bleedEv = eventProgress(events, "trader_a_bleed", f, 75);
+    const holdEv = eventProgress(events, "trader_b_hold", f, 36);
+
+    const impUrl = IMAGES_DATA_URL[d.left?.sprite_key || "impulse_point"] || "";
+    const invUrl = IMAGES_DATA_URL[holdEv.active ? "10_pose_thumbs_up" : (d.right?.sprite_key || "08_pose_explain")] || "";
+
+    const climbP = upEv.active ? easeOutCubic(upEv.t) : easeOutCubic(clamp(localF / 40, 0, 1));
+    const bleedP = bleedEv.active ? easeOutCubic(bleedEv.t) : 0;
+
+    // Live animated P&L counters
+    const baseGain = Math.round(1200 * climbP);
+    const traderAPnl = bleedEv.active ? Math.round(1200 - 1850 * bleedP) : baseGain;
+    const traderAClicks = bleedEv.active ? Math.round(80 * bleedP) : 0;
+    const traderBPnl = baseGain;
+
+    const fmtUsd = (n) => (n < 0 ? `-$${Math.abs(n).toLocaleString("en-US")}` : `+$${n.toLocaleString("en-US")}`);
+
+    // Top shared chart: 4 clean rising green candles (left) -> 6 live oscillating chop candles (right)
+    const cleanCandles = [
+      { x: 24,  o: 108, c: 92, h: 86, l: 114, up: true },
+      { x: 64,  o: 92,  c: 76, h: 70, l: 98,  up: true },
+      { x: 104, o: 76,  c: 58, h: 52, l: 82,  up: true },
+      { x: 144, o: 58,  c: 38, h: 30, l: 64,  up: true },
+    ];
+    const chopCandles = [
+      { x: 222, o: 54, c: 68, h: 46, l: 74, up: false },
+      { x: 266, o: 68, c: 56, h: 48, l: 74, up: true },
+      { x: 310, o: 56, c: 72, h: 48, l: 78, up: false },
+      { x: 354, o: 70, c: 58, h: 50, l: 76, up: true },
+      { x: 398, o: 58, c: 72, h: 50, l: 80, up: false },
+      { x: 442, o: 70, c: 58, h: 48, l: 76, up: true },
+    ];
+
+    const visClean = Math.max(1, Math.round(climbP * cleanCandles.length));
+    const chopDrawP = chopEv.active ? easeOutCubic(clamp((f - chopEv.frame) / 48, 0, 1)) : 0;
+    const visChop = chopEv.active ? Math.max(1, Math.round(chopDrawP * chopCandles.length)) : 0;
+
+    let chartSvg = cleanCandles.slice(0, visClean).map(cd => `
+      <line x1="${cd.x + 10}" y1="${cd.h}" x2="${cd.x + 10}" y2="${cd.l}" stroke="#1E293B" stroke-width="2.8"/>
+      <rect x="${cd.x}" y="${Math.min(cd.o, cd.c)}" width="20" height="${Math.max(8, Math.abs(cd.c - cd.o))}" rx="4" fill="#22C55E" stroke="#1E293B" stroke-width="2.5"/>
+    `).join("");
+
+    if (chopEv.active) {
+      chartSvg += chopCandles.slice(0, visChop).map((cd, idx) => {
+        const osc = idx === visChop - 1 ? Math.sin(f * 0.34) * 5 : 0;
+        const cNow = cd.c + osc;
+        const top = Math.min(cd.o, cNow);
+        const h = Math.max(7, Math.abs(cNow - cd.o));
+        const fill = cd.up ? "#F59E0B" : "#EF4444";
+        const clickDot = (bleedEv.active && !holdEv.active && idx < Math.ceil(bleedP * chopCandles.length))
+          ? `<circle cx="${cd.x + 10}" cy="${cd.h - 10}" r="5.5" fill="#DC2626"/>`
+          : "";
+        return `
+          <line x1="${cd.x + 10}" y1="${cd.h}" x2="${cd.x + 10}" y2="${cd.l}" stroke="#1E293B" stroke-width="2.6"/>
+          <rect x="${cd.x}" y="${top.toFixed(1)}" width="20" height="${h.toFixed(1)}" rx="4" fill="${fill}" stroke="#1E293B" stroke-width="2.4"/>
+          ${clickDot}
+        `;
+      }).join("");
+    }
+
+    const leftActive = bleedEv.active || !holdEv.active;
+    const rightActive = holdEv.active || !bleedEv.active;
+    const leftBorder = bleedEv.active ? "#DC2626" : "#15803D";
+    const leftBg = bleedEv.active ? "#FEF2F2" : "#F0FDF4";
+    const rightBorder = holdEv.active ? "#15803D" : (bleedEv.active ? "#CBD5E1" : "#15803D");
+    const rightBg = holdEv.active ? "#F0FDF4" : (bleedEv.active ? "#FFFDF9" : "#F0FDF4");
+    const leftOp = holdEv.active ? 0.88 : 1.0;
+    const rightOp = bleedEv.active && !holdEv.active ? 0.42 : 1.0;
+
+    layer.innerHTML = `
+      <div style="display:flex; flex-direction:column; gap:22px; height:100%; opacity:${enterT};">
+        <!-- Top Shared Hypothetical Month Chart -->
+        <div style="background:#FFFDF9; border:2.5px solid #CBD5E1; border-radius:26px; padding:20px 26px; box-shadow:0 14px 32px rgba(15,23,42,0.08);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-family:Consolas,monospace; font-size:23px; font-weight:800; color:#475569; letter-spacing:1px;">${escapeHtml(d.kicker || "HYPOTHETICAL MONTH · SAME SETUP")}</span>
+            <span style="padding:6px 14px; border-radius:999px; background:${chopEv.active ? "#FEF2F2" : "#DCFCE7"}; border:1.5px solid ${chopEv.active ? "#FCA5A5" : "#86EFAC"}; font-family:Consolas,monospace; font-size:19px; font-weight:800; color:${chopEv.active ? "#B91C1C" : "#15803D"};">${chopEv.active ? "80 CHOP CANDLES" : "20 CLEAN TRADES"}</span>
+          </div>
+          <svg viewBox="0 0 540 128" style="width:100%; height:190px; overflow:visible;">
+            <text x="12" y="18" font-family="Consolas, monospace" font-size="13.5" font-weight="800" fill="#15803D">20 CLEAN SETUPS (+$1,200)</text>
+            ${chopEv.active ? `
+              <text x="236" y="22" font-family="Consolas, monospace" font-size="13.5" font-weight="800" fill="#B91C1C">SLOW CHOP ZONE (NO SETUP)</text>
+              <rect x="210" y="34" width="290" height="58" rx="10" fill="rgba(239,68,68,0.08)" stroke="rgba(220,38,38,0.35)" stroke-width="1.8" stroke-dasharray="6 5"/>
+            ` : ""}
+            ${chartSvg}
+          </svg>
+        </div>
+
+        <!-- Bottom Two-Trader Split -->
+        <div style="display:flex; gap:20px; flex:1;">
+          <!-- Left: Trader A (Impulse) -->
+          <div style="flex:1; background:${leftBg}; border:3px solid ${leftBorder}; border-radius:26px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; opacity:${leftOp}; box-shadow:0 12px 28px rgba(15,23,42,0.07);">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-family:Consolas,monospace; font-size:21px; font-weight:900; color:${bleedEv.active ? "#991B1B" : "#166534"};">TRADER A</span>
+                <span style="padding:4px 12px; border-radius:999px; background:${bleedEv.active ? "#FEE2E2" : "#DCFCE7"}; color:${bleedEv.active ? "#B91C1C" : "#15803D"}; font-family:Consolas,monospace; font-size:18px; font-weight:900;">${bleedEv.active ? `+${traderAClicks} CHOP` : "20 TRADES"}</span>
+              </div>
+              <div style="font-family:Consolas,monospace; font-size:54px; font-weight:900; color:${traderAPnl < 0 ? "#DC2626" : "#15803D"}; margin-top:6px;">${fmtUsd(traderAPnl)}</div>
+              ${bleedEv.active ? `<div style="font-family:Consolas,monospace; font-size:20px; font-weight:800; color:#B91C1C; margin-top:2px;">-$1,850 stops &amp; fees</div>` : `<div style="height:26px;"></div>`}
+            </div>
+            <div style="display:flex; justify-content:center; align-items:flex-end; height:235px; overflow:hidden; border-bottom:2px solid rgba(15,23,42,0.12);">
+              ${impUrl ? `<img src="${impUrl}" alt="Trader A" style="height:230px; width:auto; object-fit:contain; display:block;" />` : ""}
+            </div>
+            <div style="font-size:30px; font-weight:800; color:#1E293B; line-height:38px; min-height:76px;">
+              ${bleedEv.active ? revealWordsSlow(d.left?.cue || "Bored chop clicks", f, bleedEv.frame + 6, 36, { wordFrames: d.left?.word_frames, highlights: { bored: "#DC2626", clicks: "#DC2626" } }) : revealWordsSlow("20 clean setups", f, scene.start_frame + 18, 28)}
+            </div>
+          </div>
+
+          <!-- Right: Trader B (Investor) -->
+          <div style="flex:1; background:${rightBg}; border:3px solid ${rightBorder}; border-radius:26px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; opacity:${rightOp}; box-shadow:0 12px 28px rgba(15,23,42,0.07);">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-family:Consolas,monospace; font-size:21px; font-weight:900; color:#166534;">TRADER B</span>
+                <span style="padding:4px 12px; border-radius:999px; background:#DCFCE7; color:#15803D; font-family:Consolas,monospace; font-size:18px; font-weight:900;">${holdEv.active ? "0 CHOP CLICKS" : "20 TRADES"}</span>
+              </div>
+              <div style="font-family:Consolas,monospace; font-size:54px; font-weight:900; color:#15803D; margin-top:6px;">${fmtUsd(traderBPnl)}</div>
+              ${holdEv.active ? `<div style="font-family:Consolas,monospace; font-size:20px; font-weight:800; color:#15803D; margin-top:2px;">Kept all profit</div>` : `<div style="height:26px;"></div>`}
+            </div>
+            <div style="display:flex; justify-content:center; align-items:flex-end; height:235px; overflow:hidden; border-bottom:2px solid rgba(21,128,61,0.18);">
+              ${invUrl ? `<img src="${invUrl}" alt="Trader B" style="height:230px; width:auto; object-fit:contain; display:block;" />` : ""}
+            </div>
+            <div style="font-size:30px; font-weight:800; color:#0F172A; line-height:38px; min-height:76px;">
+              ${holdEv.active ? revealWordsSlow(d.right?.cue || "Sat on his hands", f, holdEv.frame + 4, 34, { wordFrames: d.right?.word_frames, highlights: { hands: "#15803D", sat: "#15803D" } }) : revealWordsSlow("20 clean setups", f, scene.start_frame + 18, 28)}
+            </div>
+          </div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (card.component === "setup_vs_screentime_card") {
+    const d = card.data || {};
+    const r1 = eventProgress(events, "row_1", f, 12);
+    const r2 = eventProgress(events, "row_2", f, 12);
+    const r3 = eventProgress(events, "row_3", f, 12);
+
+    layer.innerHTML = `
+      <div style="width:100%; height:100%; border-radius:26px; padding:30px 34px; background:#FFFDF9; color:#0F172A; border:2.5px solid #CBD5E1; box-shadow:0 20px 44px rgba(15,23,42,0.12); display:flex; flex-direction:column; justify-content:space-between; opacity:${enterT};">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #E2E8F0; padding-bottom:14px;">
+          <span style="font-family:Consolas,monospace; font-size:24px; font-weight:900; letter-spacing:1.2px; color:#475569;">${escapeHtml(d.kicker || "SAME SETUP · SAME MARKET")}</span>
+          <span style="padding:6px 14px; border-radius:999px; background:#F0FDF4; border:1.5px solid #86EFAC; font-family:Consolas,monospace; font-size:20px; font-weight:800; color:#15803D;">THE DIFFERENCE</span>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:18px; margin:18px 0 auto;">
+          ${r1.active ? `
+            <div style="padding:18px 22px; border-radius:18px; background:#F8FAFC; border:2px solid #CBD5E1; font-size:32px; font-weight:800; color:#1E293B; opacity:${easeOutCubic(r1.t).toFixed(3)}; transform:translateY(${((1-easeOutCubic(r1.t))*12).toFixed(1)}px);">
+              ${revealWordsSlow(d.line_1 || "Walk away when nothing is there", f, r1.frame, r1.ev?.dur_frames || 36, { wordFrames: r1.ev?.word_frames, highlights: { walk: "#0D9488", away: "#0D9488" } })}
+            </div>
+          ` : ""}
+
+          ${r2.active ? `
+            <div style="padding:20px 24px; border-radius:18px; background:#DCFCE7; border:2.5px solid #15803D; display:flex; justify-content:space-between; align-items:center; opacity:${easeOutCubic(r2.t).toFixed(3)}; transform:translateY(${((1-easeOutCubic(r2.t))*12).toFixed(1)}px);">
+              <span style="font-size:34px; font-weight:900; color:#14532D;">${revealWordsSlow(d.line_2 || "Clean setups", f, r2.frame, r2.ev?.dur_frames || 24, { wordFrames: r2.ev?.word_frames })}</span>
+              <span style="font-family:Consolas,monospace; font-size:32px; font-weight:900; color:#15803D; padding:6px 16px; border-radius:12px; background:#FFFFFF; border:2px solid #15803D;">PAID</span>
+            </div>
+          ` : ""}
+
+          ${r3.active ? `
+            <div style="padding:20px 24px; border-radius:18px; background:#FEF2F2; border:2.5px solid #DC2626; display:flex; justify-content:space-between; align-items:center; opacity:${easeOutCubic(r3.t).toFixed(3)}; transform:translateY(${((1-easeOutCubic(r3.t))*12).toFixed(1)}px);">
+              <span style="font-size:34px; font-weight:900; color:#7F1D1D;">${revealWordsSlow(d.line_3 || "Screen time", f, r3.frame, r3.ev?.dur_frames || 24, { wordFrames: r3.ev?.word_frames })}</span>
+              <span style="font-family:Consolas,monospace; font-size:32px; font-weight:900; color:#DC2626; padding:6px 16px; border-radius:12px; background:#FFFFFF; border:2px solid #DC2626;">$0</span>
+            </div>
+          ` : ""}
+        </div>
+
+        <div style="font-size:23px; font-weight:700; color:#64748B; text-align:center;">${escapeHtml(d.footer || "Protecting profit is half the edge.")}</div>
+      </div>`;
+    return;
+  }
+
   layer.innerHTML = "";
 }
 

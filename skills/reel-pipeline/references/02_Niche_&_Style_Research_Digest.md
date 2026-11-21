@@ -37,7 +37,7 @@
 
 ## 4. How Every Video Is Built (Tools & Zero-Dependency Rendering Methodology)
 1. **Custom Scene Sprites (`image-generator` + `FFmpeg`):** Generate custom secondary character/prop art on pure `#FFFFFF` matching `00_base` line weight and flat editorial fills, convert to PNG (`FFmpeg`), register under `schema.extra_sprites`, and let `stage.html` (`stripOuterWhiteBg`) auto-key white to transparent.
-2. **Voiceover (`Google AI Studio gemini-3.8-flash-tts`):** Generate `24 kHz` mono PCM WAV (`Cruz`, temperature `0.78`, numbers spelled out, restrained `<short pause>` tags, zero `[brackets]`).
+2. **Voiceover (`Google AI Studio gemini-3.8-flash-tts`):** Generate `24 kHz` mono PCM WAV using default preset **`Mako`**, temperature **`0.9`**, style **`conversational, candid, sharp`** in a single copy-paste block (numbers spelled out, `2–4` `<short pause>` tags, zero `[brackets]`).
 3. **Audio & Silence Analysis (`Python 3` `analyze_audio.py`):** Extract exact `duration_frames` (`round(D * 30)`), peak/RMS dBFS, and every silence pause (`>= 4f`).
 4. **Word-Locked Schema & Validation (`Python 3` + `validate_schema.py`):** Map spoken clauses to measured silence boundaries, populate `rest_mouth_frames`, `blink_frames`, `captions` (`clean_subtle` option), and slow card `word_frames` in `video_<NN>_episode_schema.json` (`timing_status: "AUDIO_LOCKED"`), then validate `0` errors.
 5. **Visemes, SFX & Loudness (`Python 3` `prepare_render_data.py` + `FFmpeg`):** Compute 3-frame stepped mouth visemes from WAV RMS/ZCR, synthesize procedural UI SFX, and master `48 kHz` stereo audio via `FFmpeg` (`loudnorm=I=-15:TP=-1.0:LRA=7`).

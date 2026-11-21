@@ -56,22 +56,22 @@ Never mash persona descriptions, tone instructions, and dialogue into a single t
 | UI Setting | Recommended Value | Engineering Rationale |
 | :--- | :--- | :--- |
 | **Model** | **`Gemini 3.8 Flash TTS`** (`gemini-3.8-flash-tts`) | Flagship creative studio tier (#1 on Hume AI Voice Design Benchmark `71.4`). Supports Voice Design, multi-block screenplay turns, 130 languages, heavy `<tag>` acting, and `|pipe|` backchanneling. Use `gemini-3.8-flash-lite-tts` only for high-volume low-cost batch runs across 101 languages (note: Lite does not list Voice Design). |
-| **Temperature (`0–2`)** | **`0.75 – 0.85`** *(Tight/Consistent)* · **`0.90 – 1.00`** *(Dramatic)* | Default `1.0` adds expressive pitch swings but can rush clauses or vary across separate blocks; **`0.75–0.80`** locks consistent cadence across a 4-block reel while preserving human micro-inflection. Avoid `< 0.5` (sounds flat). |
-| **Speech Blocks** | **`+ Add speech block`** (3–5 blocks per 30–60s reel) | Because the Style pill applies to an entire block, splitting by emotional shift lets one speaker transition from urgent hook → intimate ego whisper → heavy climax → poised fix without drift. |
+| **Temperature (`0–2`)** | **`0.90`** *(Default `@investor_isy` preset)* · **`0.75 – 0.85`** *(Tighter/Flat)* | **`0.90`** with **`Mako`** (`conversational, candid, sharp`) gives lively, natural human pitch movement without monotone flatness. Avoid `< 0.5`. |
+| **Speech Blocks** | **Single Speech Block** *(default for fast copy-paste)* or `3–5` blocks for major tone shifts | For `40–55s` reels, a single block with **`Mako`**, temp **`0.9`**, style **`conversational, candid, sharp`**, selective `ALL CAPS` emphasis, and `2–4` `<short pause>` tags avoids awkward block-boundary silences and pastes in one click. |
 | **Output Audio** | **WAV (`24 kHz`, 16-bit signed PCM, mono)** | Native unary download format in AI Studio. Master in post to **`-14` to `-16 LUFS`** and **`-1.0 dBTP`** (using `podcast` / broadcast compression chain). |
 
 ---
 
 ### Trading / Illustrated Investor Niche Voice Ranking (Primary Target Brand)
 
-For Indresh's **Illustrated Investor** (`NQ/ES`, `EURUSD/XAUUSD`, `BTC/SOL`) using anti-guru realism (`-$413`, `14 minutes`, `-1R`):
+For Indresh's **Illustrated Investor (`@investor_isy`)** (`NQ/ES`, `EURUSD/XAUUSD`, `BTC/SOL`) using anti-guru realism:
 
 | Priority Rank | Voice Name | Catalog Tier & Trait | Official Pitch | When to Deploy |
 | :--- | :--- | :--- | :--- | :--- |
-| **#1 Default Anchor** | **`Cruz`** | New 3.8 · Professional · Male · Steady & professional | Deep Bass | **Primary channel voice.** Grounded institutional authority; makes odd numbers and risk rules undeniable without fake hype. |
-| **#2 High-Conviction Hook** | **`Arlo`** | New 3.8 · Narrative · Male · Confident & clear | Deep Bass | Direct-to-camera `A-ROLL-CENTER` contrarian hooks (`0:00–0:03`) and prop-firm callouts needing bold vocal weight. |
-| **#3 Fast Math / Crisp** | **`Riko`** / **`Daro`** | New 3.8 · Male · Confident & clear | Deep Bass (`Riko`) / Bass (`Daro`) | Fast `30s` expectancy breakdowns and `HYBRID-CORNER` Evidence Card sequences at `160–170 WPM`. |
-| **#4 Mechanism / Step Guide** | **`Ludo`** / **`Mako`** | New 3.8 · Instructional · Male · Confident (`Ludo`) / Energetic (`Mako`) | Bass | `B-ROLL-CIRCLE` multi-step workflows, order-flow mechanics, and higher-tempo educational reels. |
+| **#1 Default Channel Preset** | **`Mako`** | New 3.8 · Energetic/vivid · Male · Crisp & candid | Bass | **Official primary channel voice.** Use **`Mako`** · Temp **`0.9`** · Style **`conversational, candid, sharp`** in a single copy-paste Speech Block with `2–4` `<short pause>` tags for lively, non-monotone trading storytelling. |
+| **#2 Deep Anchor Alternative** | **`Cruz`** | New 3.8 · Professional · Male · Steady & professional | Deep Bass | Deeper institutional authority when a slower, heavier cadence is explicitly requested (avoid pairing `calm` + `measured` together on `Cruz`, which flattens delivery). |
+| **#3 High-Conviction Hook** | **`Arlo`** | New 3.8 · Narrative · Male · Confident & clear | Deep Bass | Direct-to-camera `A-ROLL-CENTER` contrarian hooks (`0:00–0:03`) and prop-firm callouts needing bold vocal weight. |
+| **#4 Fast Math / Crisp** | **`Riko`** / **`Daro`** / **`Ludo`** | New 3.8 · Male · Confident & clear | Deep Bass / Bass | Fast `30s` expectancy breakdowns and multi-step `HYBRID-CORNER` sequences. |
 | **#5 Shared Studio Firm** | **`Orus`** / **`Alnilam`** / **`Charon`** | Shared 30 Studio · Male · Firm / Informative | Low-Mid | Slightly higher low-mid chest register when you want lighter warmth (`Charon`) or sharp financial precision (`Alnilam`, `Orus`). |
 | **#6 Dual-Speaker Foil** | **`Koda`** / **`Varo`** / **`Zeno`** | New 3.8 · Male · Direct (`Koda`) / Casual (`Varo`) / Composed (`Zeno`) | Low-Mid / Bass / High-Mid | Assign as **Speaker 2** (Retail Trader / Inner Ego) paired opposite **Speaker 1 (`Cruz`)** in dual-speaker reels. |
 

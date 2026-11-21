@@ -37,6 +37,8 @@ SUPPORTED_COMPONENTS = {
     "impulse_hook_scene",
     "two_character_candle_contrast",
     "mousepad_index_card",
+    "two_trader_month_contrast",
+    "setup_vs_screentime_card",
 }
 
 SUPPORTED_CAMERA_MODES = {"A-ROLL-CENTER", "HYBRID-CORNER", "B-ROLL-CIRCLE", "B-ROLL-FULL"}
